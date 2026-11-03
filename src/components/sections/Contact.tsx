@@ -15,7 +15,7 @@ import {
 import { PROJECT_TYPES } from "@/lib/data/contact";
 
 const inputClasses =
-  "w-full min-h-11 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-mist/40 transition-colors focus:border-blue";
+  "w-full min-h-12 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-base text-white lg:text-sm placeholder:text-mist/40 transition-colors focus:border-blue";
 
 type Status = "idle" | "sending" | "sent" | "mailto";
 
@@ -80,10 +80,10 @@ export function Contact() {
             <p className="eyebrow mb-4 text-xs font-semibold uppercase text-blue-soft">
               Contact
             </p>
-            <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl">
-              LET&rsquo;S BUILD
+            <h2 className="display-lg text-white">
+              Let&rsquo;s build
               <br />
-              SOMETHING GREAT.
+              <span className="accent">something great.</span>
             </h2>
             <p className="mt-6 max-w-sm text-base leading-relaxed text-mist">
               Tell us about your business and what you need. We&rsquo;ll get

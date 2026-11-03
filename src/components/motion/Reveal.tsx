@@ -32,15 +32,17 @@ export function Reveal({
   useEffect(() => {
     if (!ref.current || reducedMotion) return;
     ensureGsapRegistered();
+    // Animated blur is costly on phones, so small screens get a clean lift only.
+    const blur = window.matchMedia("(min-width: 1024px)").matches;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ref.current,
-        { opacity: 0, y, filter: "blur(6px)" },
+        { opacity: 0, y, ...(blur ? { filter: "blur(6px)" } : {}) },
         {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
+          ...(blur ? { filter: "blur(0px)" } : {}),
           duration: 0.9,
           delay,
           ease: "expo.out",

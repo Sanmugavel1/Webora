@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Testimonials } from "@/components/sections/Testimonials";
+import { ReviewStrip } from "@/components/sections/Testimonials";
 import { Contact } from "@/components/sections/Contact";
 import { FAQ } from "@/components/sections/FAQ";
 
@@ -15,18 +15,17 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
-        pageLabel="Page 6 of 6"
         eyebrow="Contact"
         title={
           <>
-            LET&rsquo;S TALK ABOUT
+            Let&rsquo;s talk about
             <br />
-            <span className="text-blue">YOUR BUSINESS.</span>
+            <span className="accent">your business.</span>
           </>
         }
         description="Call, WhatsApp, email, or send a project request below — whichever's easiest for you."
       />
-      <Testimonials />
+      <ReviewStrip />
       <Contact />
       <FAQ />
     </>

@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/constants";
 
 const ROUTES: { path: string; priority: number }[] = [
   { path: "", priority: 1 },
+  { path: "/work", priority: 0.9 },
   { path: "/problem", priority: 0.8 },
   { path: "/services", priority: 0.9 },
   { path: "/team", priority: 0.7 },

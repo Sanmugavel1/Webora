@@ -15,13 +15,12 @@ export default function ServicesPage() {
   return (
     <>
       <PageHeader
-        pageLabel="Page 3 of 6"
         eyebrow="What We Do"
         title={
           <>
-            WE TURN VISIBILITY
+            We turn visibility
             <br />
-            INTO <span className="text-blue">A SYSTEM.</span>
+            into <span className="accent">a system.</span>
           </>
         }
         description="Not just a website — a digital presence built to be found, trusted and chosen. Here's exactly what that looks like."
@@ -29,11 +28,10 @@ export default function ServicesPage() {
       <Services />
       <Process />
       <CtaBand
-        eyebrow="Page 4 of 6"
-        heading="MEET THE PEOPLE BUILDING IT."
+        heading="Meet the people building it."
         subtext="No account managers, no middle layer — meet the co-founders who build and grow every WEBORA site."
-        primary={{ label: "MEET THE TEAM", href: "/team" }}
-        secondary={{ label: "TALK TO US", href: "/contact" }}
+        primary={{ label: "Meet the team", href: "/team" }}
+        secondary={{ label: "Talk to us", href: "/contact" }}
       />
     </>
   );

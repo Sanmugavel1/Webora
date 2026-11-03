@@ -8,7 +8,7 @@ export function FAQ() {
       <div className="mx-auto max-w-4xl px-5 sm:px-8 lg:px-10">
         <SectionHeading
           eyebrow="FAQ"
-          title={<>QUESTIONS?<br />WE&rsquo;VE GOT ANSWERS.</>}
+          title={<>Questions?<br /><span className="accent">We&rsquo;ve got answers.</span></>}
           tone="light"
         />
 

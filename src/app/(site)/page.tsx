@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/sections/Hero";
+import { ClientMarquee } from "@/components/sections/ClientMarquee";
+import { ClientWork } from "@/components/sections/ClientWork";
+import { Testimonials } from "@/components/sections/Testimonials";
+import { DomainRail } from "@/components/sections/DomainRail";
 import { WhyWebora } from "@/components/sections/WhyWebora";
 import { SignatureNetwork } from "@/components/sections/SignatureNetwork";
 import { About } from "@/components/sections/About";
-import { Work } from "@/components/sections/Work";
 import { CtaBand } from "@/components/sections/CtaBand";
 
 export const metadata: Metadata = {
@@ -15,22 +18,24 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <ClientMarquee />
+      <ClientWork />
+      <Testimonials />
+      <DomainRail />
       <WhyWebora />
       <SignatureNetwork />
       <About />
-      <Work />
       <CtaBand
-        eyebrow="Page 2 of 6"
         heading={
           <>
-            MOST WEBSITES DON&rsquo;T FAIL ON DESIGN.
+            Most websites don&rsquo;t fail on design.
             <br />
-            THEY FAIL TO SELL.
+            <span className="accent">They fail to sell.</span>
           </>
         }
-        subtext="See the real reason traffic isn't turning into customers — and where it's costing you."
-        primary={{ label: "SEE THE PROBLEM", href: "/problem" }}
-        secondary={{ label: "TALK TO US", href: "/contact" }}
+        subtext="See the real reason traffic isn't turning into customers, and where it's costing you."
+        primary={{ label: "See the problem", href: "/problem" }}
+        secondary={{ label: "Talk to us", href: "/contact" }}
       />
     </>
   );

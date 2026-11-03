@@ -25,7 +25,7 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "max-w-2xl",
+        "max-w-4xl",
         align === "center" && "mx-auto text-center",
         className,
       )}
@@ -38,7 +38,7 @@ export function SectionHeading({
         )}
         <h2
           className={cn(
-            "font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl",
+            "display-lg",
             textTone,
           )}
         >

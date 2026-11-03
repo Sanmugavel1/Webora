@@ -1,35 +1,24 @@
 import { Reveal } from "@/components/motion/Reveal";
 
 interface PageHeaderProps {
-  pageLabel: string;
   eyebrow: string;
   title: React.ReactNode;
   description?: React.ReactNode;
 }
 
-/** Consistent opening band for every inner page (Problem, Services, Pricing, Contact). */
-export function PageHeader({ pageLabel, eyebrow, title, description }: PageHeaderProps) {
+/** Oversized opening statement for every inner page. */
+export function PageHeader({ eyebrow, title, description }: PageHeaderProps) {
   return (
-    <section className="relative overflow-hidden bg-navy pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-44 lg:pb-24">
+    <section className="relative overflow-hidden bg-navy-deep pb-12 pt-28 sm:pb-20 sm:pt-44 lg:pt-52">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-mesh" />
-      <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-8 lg:px-10">
+      <div className="relative mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
         <Reveal>
-          <span
-            className="inline-block rounded-full px-4 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-white"
-            style={{ background: "var(--gradient-primary)" }}
-          >
-            {pageLabel}
-          </span>
-          <p className="eyebrow mt-6 mb-4 text-xs font-semibold uppercase text-blue-soft">
-            {eyebrow}
+          <p className="eyebrow mb-6 flex items-center gap-3 text-xs font-semibold uppercase text-white/75">
+            <span className="live-dot" /> {eyebrow}
           </p>
-          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            {title}
-          </h1>
+          <h1 className="display-xl text-white">{title}</h1>
           {description && (
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-mist sm:text-lg">
-              {description}
-            </p>
+            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-white/70 sm:text-xl">{description}</p>
           )}
         </Reveal>
       </div>

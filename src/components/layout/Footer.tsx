@@ -4,7 +4,7 @@ import { InstagramIcon, LinkedinIcon, FacebookIcon, WhatsAppIcon } from "@/compo
 import { Logo } from "@/components/ui/Logo";
 import { NAV_LINKS, SOCIAL_LINKS, CONTACT_EMAIL, WHATSAPP_LINK, WHATSAPP_DISPLAY } from "@/lib/constants";
 import { SERVICES } from "@/lib/data/services";
-import { PROJECTS } from "@/lib/data/projects";
+import { CLIENT_PROJECTS } from "@/lib/data/projects";
 
 export function Footer() {
   return (
@@ -14,9 +14,9 @@ export function Footer() {
         className="pointer-events-none absolute inset-x-0 top-0 h-px"
         style={{ background: "var(--gradient-primary)" }}
       />
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 gap-12 pb-12 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
-          <div className="sm:col-span-2 lg:col-span-1">
+      <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 pb-10 lg:grid-cols-5 lg:gap-8 lg:pb-12">
+          <div className="col-span-2 lg:col-span-1">
             <Logo variant="light" />
             <p className="mt-4 max-w-[220px] text-sm leading-relaxed text-mist">
               We build websites that grow brands.
@@ -28,7 +28,7 @@ export function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex min-h-9 items-center text-sm text-mist transition-colors hover:text-white"
+                className="flex min-h-11 items-center lg:min-h-9 text-sm text-mist transition-colors hover:text-white"
               >
                 {link.label}
               </Link>
@@ -40,23 +40,23 @@ export function Footer() {
               <Link
                 key={service.title}
                 href="/services"
-                className="flex min-h-9 items-center text-sm text-mist transition-colors hover:text-white"
+                className="flex min-h-11 items-center lg:min-h-9 text-sm text-mist transition-colors hover:text-white"
               >
                 {service.title}
               </Link>
             ))}
           </FooterColumn>
 
-          <FooterColumn title="Selected Work">
-            {PROJECTS.map((project) => (
+          <FooterColumn title="Client Websites">
+            {CLIENT_PROJECTS.map((project) => (
               <a
-                key={project.title}
-                href={project.liveUrl}
+                key={project.slug}
+                href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-9 items-center text-sm text-mist transition-colors hover:text-white"
+                className="flex min-h-11 items-center lg:min-h-9 text-sm text-mist transition-colors hover:text-white"
               >
-                {project.title}
+                {project.name}
               </a>
             ))}
           </FooterColumn>
@@ -64,16 +64,16 @@ export function Footer() {
           <FooterColumn title="Get In Touch">
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="flex min-h-9 items-center gap-2.5 text-sm text-mist transition-colors hover:text-white"
+              className="flex min-h-11 items-center lg:min-h-9 gap-2.5 text-sm text-mist transition-colors hover:text-white"
             >
               <Mail className="h-4 w-4" strokeWidth={1.75} />
-              {CONTACT_EMAIL}
+              <span className="min-w-0 truncate">{CONTACT_EMAIL}</span>
             </a>
             <a
               href={WHATSAPP_LINK}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-9 items-center gap-2.5 text-sm text-mist transition-colors hover:text-white"
+              className="flex min-h-11 items-center lg:min-h-9 gap-2.5 text-sm text-mist transition-colors hover:text-white"
             >
               <WhatsAppIcon className="h-4 w-4" />
               {WHATSAPP_DISPLAY}
@@ -82,7 +82,7 @@ export function Footer() {
               href={SOCIAL_LINKS.instagram.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-9 items-center gap-2.5 text-sm text-mist transition-colors hover:text-white"
+              className="flex min-h-11 items-center lg:min-h-9 gap-2.5 text-sm text-mist transition-colors hover:text-white"
             >
               <InstagramIcon className="h-4 w-4" />
               Instagram
@@ -91,7 +91,7 @@ export function Footer() {
               href={SOCIAL_LINKS.linkedin.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-9 items-center gap-2.5 text-sm text-mist transition-colors hover:text-white"
+              className="flex min-h-11 items-center lg:min-h-9 gap-2.5 text-sm text-mist transition-colors hover:text-white"
             >
               <LinkedinIcon className="h-4 w-4" />
               LinkedIn
@@ -100,7 +100,7 @@ export function Footer() {
               href={SOCIAL_LINKS.facebook.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-9 items-center gap-2.5 text-sm text-mist transition-colors hover:text-white"
+              className="flex min-h-11 items-center lg:min-h-9 gap-2.5 text-sm text-mist transition-colors hover:text-white"
             >
               <FacebookIcon className="h-4 w-4" />
               Facebook
@@ -108,7 +108,9 @@ export function Footer() {
           </FooterColumn>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] py-8 sm:flex-row">
+        <p aria-hidden="true" className="footer-wordmark">WEBORA</p>
+
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pb-28 pt-8 sm:flex-row lg:pb-8 lg:pr-20">
           <p className="font-display text-sm font-medium text-mist">
             From your business to the world.
           </p>

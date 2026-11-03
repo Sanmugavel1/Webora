@@ -45,6 +45,11 @@ export function NetworkGlobe({ variant, className, progress = 1 }: NetworkGlobeP
     return <GlobeFallback className={className} animate={!reducedMotion} />;
   }
 
+  // The CTA globe is only decoration, so phones keep their battery for the signature one.
+  if (variant === "cta" && !isDesktop) {
+    return <GlobeFallback className={className} animate={false} />;
+  }
+
   // Wait for the client-only WebGL check before mounting the canvas.
   if (webglSupported === null) {
     return <div className={cn(className, "opacity-0")} aria-hidden="true" />;

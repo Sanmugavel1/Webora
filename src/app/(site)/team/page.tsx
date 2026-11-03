@@ -14,26 +14,24 @@ export default function TeamPage() {
   return (
     <>
       <PageHeader
-        pageLabel="Page 4 of 6"
         eyebrow="Meet the Builders"
         title={
           <>
-            THE PEOPLE
+            Two founders.
             <br />
-            <span className="text-blue">BEHIND WEBORA.</span>
+            <span className="accent">No middle layer.</span>
           </>
         }
-        description="A small team that builds and grows every website personally — no account managers, no middle layer."
+        description="The person you talk to and the person who builds your website are the people who own the company."
       />
 
       <Team />
 
       <CtaBand
-        eyebrow="Page 5 of 6"
-        heading="SIMPLE PLANS. NO SURPRISES."
+        heading="Simple plans. No surprises."
         subtext="Real pricing, real inclusions, no guesswork — see what it takes to get online."
-        primary={{ label: "SEE PRICING", href: "/pricing" }}
-        secondary={{ label: "TALK TO US", href: "/contact" }}
+        primary={{ label: "See pricing", href: "/pricing" }}
+        secondary={{ label: "Talk to us", href: "/contact" }}
       />
     </>
   );

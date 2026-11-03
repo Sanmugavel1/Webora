@@ -21,7 +21,7 @@ export function Logo({ variant = "light", showTagline = false, className, priori
   return (
     <Link
       href="/"
-      className={cn("group inline-flex items-center gap-2.5", className)}
+      className={cn("group inline-flex min-h-11 items-center gap-2.5", className)}
       aria-label="WEBORA — home"
     >
       <Image

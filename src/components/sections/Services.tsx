@@ -5,10 +5,10 @@ import { SERVICES } from "@/lib/data/services";
 export function Services() {
   return (
     <section className="relative bg-navy-deep py-24 sm:py-28 lg:py-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
         <SectionHeading
           eyebrow="What We Do"
-          title="WHAT WE BUILD."
+          title="What we build."
           description="Digital experiences designed around your business, your customers and your goals."
           tone="light"
         />

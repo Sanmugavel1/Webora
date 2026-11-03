@@ -1,23 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import "../globals.css";
 import { SITE_URL, SOCIAL_LINKS } from "@/lib/constants";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+import { MobileDock } from "@/components/layout/MobileDock";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { LaunchScreen } from "@/components/motion/LaunchScreen";
+import { LaunchScreen, LAUNCH_BOOTSTRAP } from "@/components/motion/LaunchScreen";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 
-const inter = Inter({
-  variable: "--font-inter",
+const body = Instrument_Sans({
+  variable: "--font-site-body",
   subsets: ["latin"],
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const display = Bricolage_Grotesque({
+  variable: "--font-site-display",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const serif = Instrument_Serif({
+  variable: "--font-site-serif",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  weight: "400",
   display: "swap",
 });
 
@@ -81,8 +90,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#071a33",
-  colorScheme: "light",
+  viewportFit: "cover",
+  themeColor: "#05070D",
+  colorScheme: "dark",
 };
 
 const ORGANIZATION_JSON_LD = {
@@ -102,19 +112,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} scroll-smooth`}
+      className={`${body.variable} ${display.variable} ${serif.variable} scroll-smooth`}
     >
-      <body className="bg-white text-navy antialiased selection:bg-blue selection:text-white">
+      <body className="site bg-navy-deep text-white antialiased selection:bg-blue selection:text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
         />
+        {/* Runs before paint so returning visitors never see a flash of the launch screen. */}
+        <script dangerouslySetInnerHTML={{ __html: LAUNCH_BOOTSTRAP }} />
         <SmoothScroll />
         <LaunchScreen />
         <ScrollProgress />
         <Navbar />
         <main>{children}</main>
         <WhatsAppFab />
+        <MobileDock />
         <Footer />
       </body>
     </html>

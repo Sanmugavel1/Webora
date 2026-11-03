@@ -14,7 +14,7 @@ export function About() {
         className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] opacity-[0.06] sm:h-[520px] sm:w-[520px]"
       />
 
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-10">
+      <div className="relative mx-auto grid max-w-[1500px] grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:px-10">
         <Reveal>
           {/* Brand mark — the "image representing our startup": the actual
               WEBORA globe/network mark, presented as a glowing glass badge. */}
@@ -36,8 +36,8 @@ export function About() {
           </div>
 
           <p className="eyebrow mb-4 text-xs font-semibold uppercase text-blue-soft">About</p>
-          <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl">
-            WHY WE EXIST.
+          <h2 className="display-lg text-white">
+            Why we <span className="accent">exist.</span>
           </h2>
         </Reveal>
 

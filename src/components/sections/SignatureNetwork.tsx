@@ -44,7 +44,7 @@ export function SignatureNetwork() {
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-navy py-24 sm:py-28 lg:py-36"
+      className="relative overflow-hidden bg-navy-deep py-24 sm:py-28 lg:py-36"
     >
       <div
         aria-hidden="true"
@@ -52,14 +52,14 @@ export function SignatureNetwork() {
       />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <Reveal className="mx-auto max-w-2xl text-center">
+        <Reveal className="mx-auto max-w-4xl text-center">
           <p className="eyebrow mb-4 text-xs font-semibold uppercase text-blue-soft">
             Our Signature
           </p>
-          <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl">
-            FROM LOCAL
+          <h2 className="display-lg text-white">
+            From local
             <br />
-            TO GLOBAL.
+            <span className="accent">to global.</span>
           </h2>
           <p className="mt-5 text-base leading-relaxed text-mist sm:text-lg">
             We connect businesses with the people looking for them.

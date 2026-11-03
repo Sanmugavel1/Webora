@@ -41,13 +41,12 @@ export default function PricingPage() {
   return (
     <>
       <PageHeader
-        pageLabel="Page 5 of 6"
         eyebrow="Pricing"
         title={
           <>
-            SIMPLE PLANS.
+            Simple plans.
             <br />
-            <span className="text-blue">NO SURPRISES.</span>
+            <span className="accent">No surprises.</span>
           </>
         }
         description="Real prices, real inclusions. Pick a package, or tell us what you need and we'll build around it."
@@ -94,11 +93,10 @@ export default function PricingPage() {
       </section>
 
       <CtaBand
-        eyebrow="Page 6 of 6"
-        heading="LET'S BUILD SOMETHING GREAT."
+        heading="Let's build something great."
         subtext="Tell us about your business and what you need — we'll get back to you with next steps."
-        primary={{ label: "GET IN TOUCH", href: "/contact" }}
-        secondary={{ label: "CALL NOW", href: `tel:${PHONE_TEL}`, external: false }}
+        primary={{ label: "Get in touch", href: "/contact" }}
+        secondary={{ label: "Call now", href: `tel:${PHONE_TEL}`, external: false }}
       />
     </>
   );

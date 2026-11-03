@@ -17,7 +17,7 @@ interface ButtonBaseProps {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "text-white shadow-[0_10px_30px_rgba(22,119,255,0.35)] hover:shadow-[0_14px_40px_rgba(22,119,255,0.5)] hover:-translate-y-0.5",
+    "bg-white text-navy-deep hover:bg-blue hover:text-white hover:-translate-y-0.5",
   secondary:
     "bg-transparent text-white border border-white/25 hover:border-white/60 hover:bg-white/5",
   ghost:
@@ -25,7 +25,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const baseClasses =
-  "group relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-300 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue";
+  "group relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3 text-sm font-semibold transition-all duration-300 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue";
 
 /** Diagonal light sweep that crosses the button on hover — desktop only. */
 const shine = (
@@ -63,7 +63,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const classes = cn(baseClasses, VARIANT_CLASSES[variant], className);
-  const style = variant === "primary" ? { background: "var(--gradient-primary)" } : undefined;
+  const style = undefined;
   const content = (
     <>
       {shine}

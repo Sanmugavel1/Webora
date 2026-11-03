@@ -6,7 +6,8 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
-import { NAV_LINKS } from "@/lib/constants";
+import { NAV_LINKS, WHATSAPP_LINK } from "@/lib/constants";
+import { WhatsAppIcon } from "@/components/icons/SocialIcons";
 import { cn } from "@/lib/utils";
 import { scrollToSelector } from "@/lib/smooth-scroll";
 
@@ -55,18 +56,22 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "glass-dark fixed inset-x-0 top-0 z-50 border-x-0 border-t-0 transition-shadow duration-300",
-        scrolled && "shadow-[0_8px_32px_rgba(2,8,20,0.35)]",
+        "fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-all duration-300 sm:px-5 sm:pt-4",
       )}
     >
       <nav
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:h-20 lg:px-10"
+        className={cn(
+          "relative z-50 mx-auto flex h-14 max-w-[1500px] items-center justify-between rounded-full border pl-5 pr-2 transition-all duration-300 lg:h-16 lg:pl-6",
+          scrolled || menuOpen
+            ? "border-white/15 bg-[#0B0E15]/80 shadow-[0_18px_40px_rgba(0,0,0,0.4)] backdrop-blur-xl"
+            : "border-transparent bg-transparent",
+        )}
         aria-label="Primary"
       >
         <Logo variant="light" priority />
 
-        <ul className="hidden items-center gap-8 lg:flex">
-          {NAV_LINKS.map((link) => {
+        <ul className="hidden items-center gap-7 xl:gap-9 lg:flex">
+          {NAV_LINKS.filter((link) => link.href !== "/").map((link) => {
             const isActive = pathname === link.href;
             return (
               <li key={link.href}>
@@ -94,15 +99,15 @@ export function Navbar() {
         </ul>
 
         <div className="hidden lg:block">
-          <Button href="/contact" variant="primary" className="!px-5 !py-2.5 text-xs">
-            START A PROJECT
+          <Button href="/contact" variant="primary" showArrow={false} className="!min-h-11 !px-6 !py-2 text-sm">
+            Start a project
           </Button>
         </div>
 
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-white lg:hidden"
+          className="relative z-50 flex h-11 w-11 items-center justify-center rounded-full text-white lg:hidden"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
@@ -114,41 +119,53 @@ export function Navbar() {
       <div
         id="mobile-menu"
         className={cn(
-          "fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col bg-navy px-6 pt-6 pb-10 transition-all duration-300 lg:hidden",
-          menuOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none -translate-y-2 opacity-0",
+          "fixed inset-0 z-40 flex flex-col bg-navy-deep px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-24 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden",
+          menuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none -translate-y-3 opacity-0",
         )}
       >
-        <ul className="flex flex-1 flex-col gap-2">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-mesh" />
+        <ul className="relative flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
           {NAV_LINKS.map((link, i) => {
             const isActive = pathname === link.href;
             return (
               <li
                 key={link.href}
                 className={cn(
-                  "border-b border-white/[0.06] transition-all duration-500",
-                  menuOpen ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
+                  "border-b border-white/10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                  menuOpen ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0",
                 )}
-                style={{ transitionDelay: menuOpen ? `${80 + i * 60}ms` : "0ms" }}
+                style={{ transitionDelay: menuOpen ? `${60 + i * 45}ms` : "0ms" }}
               >
                 <Link
                   href={link.href}
                   onClick={(e) => handleNavLinkClick(e, link.href)}
-                  className={cn(
-                    "font-display flex min-h-14 items-center text-2xl font-semibold",
-                    isActive ? "text-gradient" : "text-white",
-                  )}
+                  className="flex min-h-[3.25rem] items-baseline gap-4 py-1.5 active:opacity-60"
                 >
-                  {link.label}
+                  <span className="w-5 text-xs font-medium tabular-nums text-white/40">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className={cn("font-display text-[clamp(1.6rem,7.6vw,2.4rem)] font-bold tracking-tight", isActive ? "text-blue-soft" : "text-white")}>
+                    {link.label}
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ul>
-        <Button href="/contact" variant="primary" className="mt-6 w-full justify-center">
-          START A PROJECT
-        </Button>
+        <div className="relative mt-5 grid shrink-0 grid-cols-[1fr_auto] gap-3">
+          <Button href="/contact" variant="primary" className="w-full">
+            Start a project
+          </Button>
+          <a
+            href={WHATSAPP_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25d366] text-white"
+          >
+            <WhatsAppIcon className="h-6 w-6" />
+          </a>
+        </div>
       </div>
     </header>
   );

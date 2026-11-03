@@ -24,13 +24,13 @@ interface CtaBandProps {
  */
 export function CtaBand({ eyebrow, heading, subtext, primary, secondary }: CtaBandProps) {
   return (
-    <section className="relative overflow-hidden bg-navy py-24 sm:py-28 lg:py-32">
+    <section className="relative overflow-hidden bg-navy py-28 sm:py-36 lg:py-44">
       <div className="absolute inset-0 opacity-30 sm:opacity-40">
         <NetworkGlobe variant="cta" className="h-full w-full" />
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,transparent,rgba(7,26,51,0.88)_75%)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,transparent,rgba(5,7,13,0.9)_75%)]"
       />
       <Image
         src="/logo-mark.png"
@@ -41,17 +41,17 @@ export function CtaBand({ eyebrow, heading, subtext, primary, secondary }: CtaBa
         className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 opacity-[0.12] sm:h-52 sm:w-52"
       />
 
-      <div className="relative mx-auto max-w-3xl px-5 text-center sm:px-8 lg:px-10">
+      <div className="relative mx-auto max-w-6xl px-5 text-center sm:px-8 lg:px-10">
         <Reveal>
           {eyebrow && (
             <p className="eyebrow mb-4 text-xs font-semibold uppercase text-blue-soft">
               {eyebrow}
             </p>
           )}
-          <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl">
+          <h2 className="display-lg text-white">
             {heading}
           </h2>
-          <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-mist sm:text-lg">
+          <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-white/70">
             {subtext}
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

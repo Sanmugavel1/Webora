@@ -6,8 +6,8 @@ import { VALUE_PROPS } from "@/lib/data/why-webora";
 export function WhyWebora() {
   return (
     <section className="relative bg-navy py-24 sm:py-28 lg:py-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <SectionHeading eyebrow="Why Webora" title="WHY WEBORA?" tone="light" />
+      <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
+        <SectionHeading eyebrow="Why Webora" title="Why Webora?" tone="light" />
 
         <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-16 lg:gap-6">
           {VALUE_PROPS.map((value, i) => {

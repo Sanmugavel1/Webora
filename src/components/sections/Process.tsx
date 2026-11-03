@@ -16,7 +16,7 @@ export function Process() {
   return (
     <section className="relative bg-navy py-24 sm:py-28 lg:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <SectionHeading eyebrow="How We Work" title={<>FROM IDEA<br />TO ONLINE.</>} tone="light" />
+        <SectionHeading eyebrow="How We Work" title={<>From idea<br /><span className="accent">to online.</span></>} tone="light" />
 
         <div className="mt-16 lg:mt-24">
           <ProcessTimeline steps={steps} />
