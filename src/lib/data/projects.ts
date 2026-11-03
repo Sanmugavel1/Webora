@@ -95,9 +95,9 @@ export const CLIENT_PROJECTS: ClientProject[] = [
 ];
 
 /**
- * Concept builds. Business names, logos, contacts, locations, reviews and
- * ratings were stripped before these previews were captured. They are shown
- * as images only and must never link to the original demo URLs.
+ * Concept builds. Anonymised working copies live in public/showcase and are
+ * generated outside this repo. Never link to the original demo URLs, which
+ * still carry the business names and contacts.
  */
 export interface ConceptProject {
   slug: string;
@@ -105,7 +105,7 @@ export interface ConceptProject {
   domain: DomainKey;
   note: string;
   top: string;
-  full: string;
+  demo: string;
 }
 
 const concept = (slug: string, title: string, domain: DomainKey, note: string): ConceptProject => ({
@@ -114,7 +114,7 @@ const concept = (slug: string, title: string, domain: DomainKey, note: string): 
   domain,
   note,
   top: `/portfolio/concepts/${slug}-top.webp`,
-  full: `/portfolio/concepts/${slug}-full.webp`,
+  demo: `/showcase/${slug}/index.html`,
 });
 
 export const CONCEPT_PROJECTS: ConceptProject[] = [

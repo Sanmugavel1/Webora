@@ -7,7 +7,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How long does a typical project take?",
     answer:
-      "Most Starter and Growth websites take 1–3 weeks from kickoff to launch, depending on the number of pages and how quickly content and feedback come back to us. E-commerce builds usually take a bit longer. We'll give you a clear timeline before development begins.",
+      "Most business websites take 1–3 weeks from kickoff to launch, depending on the number of pages and how quickly content and feedback come back to us. E-commerce builds usually take a bit longer. We'll give you a clear timeline before development begins.",
   },
   {
     question: "Do you sign a contract or NDA?",
@@ -27,7 +27,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Do you offer support after launch?",
     answer:
-      "Yes. Every package includes free technical support after launch (3 months on Starter, 6 months on Growth and E-Commerce), and we offer ongoing maintenance plans after that if you'd like us to keep looking after the site.",
+      "Yes. Every project includes free technical support after launch for an agreed period, and we offer ongoing maintenance after that if you'd like us to keep looking after the site.",
   },
   {
     question: "What type of businesses do you work with?",
@@ -52,12 +52,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "How many rounds of revisions do I get?",
     answer:
-      "Every package includes revision rounds during design and development so the final site matches what you had in mind. We'll confirm the exact number for your package upfront — most changes are wrapped into the process at no extra cost.",
+      "Every project includes revision rounds during design and development so the final site matches what you had in mind. We'll confirm the exact number for your prokage upfront — most changes are wrapped into the process at no extra cost.",
   },
   {
     question: "What happens after my free hosting or support period ends?",
     answer:
-      "Nothing breaks — your site keeps running. Hosting simply renews annually at ₹4,000, and you can optionally continue with a paid support plan if you'd like us to keep making changes for you.",
+      "Nothing breaks — your site keeps running. Hosting simply renews annually at the rate confirmed in your quote, and you can optionally continue with paid support if you'd like us to keep making changes for you.",
   },
   {
     question: "How do I start?",

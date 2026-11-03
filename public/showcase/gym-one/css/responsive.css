@@ -1,0 +1,107 @@
+
+
+
+@media (max-width: 1080px){
+  .about__grid, .location__grid, .contact__grid{ gap:44px; }
+  .training__grid{ gap:18px; }
+}
+
+
+@media (max-width: 900px){
+  :root{ --nav-h:66px; }
+
+  .navbar__links{
+    position:fixed;
+    top:66px; left:0; right:0;
+    flex-direction:column;
+    gap:0;
+    background:rgba(8,8,10,0.98);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line);
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .35s ease;
+  }
+  .navbar__links.is-open{ max-height:420px; }
+  .navbar__links .nav-link{
+    padding:16px 24px;
+    width:100%;
+    border-bottom:1px solid var(--line);
+  }
+  .navbar__burger{ display:flex; }
+  .navbar__actions .btn.navbar__call{ display:none !important; }
+  .navbar__actions .btn--accent.btn--sm{ display:none; }
+
+  .navbar__burger.is-active span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .navbar__burger.is-active span:nth-child(2){ opacity:0; }
+  .navbar__burger.is-active span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  .about__grid{ grid-template-columns:1fr; }
+  .about__media img{ height:380px; }
+
+  .training__grid{ grid-template-columns:repeat(2,1fr); }
+
+  .facilities__gallery{ grid-template-columns:repeat(3,1fr); grid-auto-rows:160px; }
+
+  .location__grid{ grid-template-columns:1fr; }
+  .location__map{ height:340px; }
+
+  .contact__grid{ grid-template-columns:1fr; }
+
+  .instagram__grid{ grid-template-columns:repeat(3,1fr); }
+
+  .mobile-cta{ display:flex; }
+  body{ padding-bottom:78px; }
+}
+
+
+@media (max-width: 620px){
+  .container{ padding:0 18px; }
+
+  .trust__grid{ grid-template-columns:repeat(2,1fr); gap:28px 16px; }
+
+  .hero__cta{ flex-direction:column; align-items:stretch; }
+  .hero__cta .btn{ width:100%; }
+  .hero__sub{ font-size:1rem; }
+
+  .about{ padding:80px 0; }
+  .about__media img{ height:300px; }
+  .about__badge{ padding:10px 14px; }
+
+  .training{ padding:80px 0; }
+  .training__grid{ grid-template-columns:1fr; }
+
+  .facilities{ padding:80px 0 0; }
+  .facilities__gallery{ grid-template-columns:repeat(2,1fr); grid-auto-rows:150px; padding-bottom:80px; }
+
+  .purpose{ padding:100px 0; }
+  .purpose__overlay{ background:linear-gradient(180deg, rgba(6,6,8,0.55) 0%, rgba(6,6,8,0.92) 75%); }
+
+  .coaches{ padding:80px 0; }
+
+  .membership{ padding:90px 0; }
+  .membership__cta{ flex-direction:column; align-items:stretch; }
+  .membership__cta .btn{ width:100%; }
+
+  .location{ padding:80px 0; }
+
+  .instagram{ padding:80px 0; }
+  .instagram__grid{ grid-template-columns:repeat(2,1fr); }
+
+  .contact{ padding:80px 0; }
+  .contact__form{ padding:24px; }
+  .contact__quick{ flex-direction:column; }
+  .contact__quick .btn{ width:100%; }
+
+  .footer{ padding-bottom:130px; }
+
+  .demo-tag{ left:50%; transform:translateX(-50%); bottom:86px; }
+}
+
+
+@media (max-width: 380px){
+  .hero__title{ font-size:2.3rem; }
+  .trust__grid{ grid-template-columns:1fr 1fr; }
+  .facilities__gallery{ grid-template-columns:1fr; grid-auto-rows:220px; }
+  .instagram__grid{ grid-template-columns:1fr 1fr; }
+}

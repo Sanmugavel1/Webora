@@ -1,0 +1,109 @@
+
+
+
+@media (max-width: 1080px){
+  .container{ padding:0 26px; }
+
+  .nav-links{ display:none; }
+  .hamburger{ display:flex; }
+
+  .mobile-menu{ justify-content:flex-start; overflow-y:auto; padding:110px 24px 40px; -webkit-overflow-scrolling:touch; }
+
+  .about-grid{ grid-template-columns:1fr; gap:90px; }
+  .about-media{ max-width:480px; margin:0 auto; }
+
+  .tab-panel.active{ grid-template-columns:1fr; gap:36px; }
+  .tab-panel-media{ aspect-ratio:16/10; }
+
+  .trainer-grid{ grid-template-columns:repeat(2,1fr); }
+  .trainer-grid .trainer-card:last-child{ grid-column:1 / -1; max-width:320px; margin:0 auto; }
+
+  .gallery-grid{ grid-template-columns:repeat(3,1fr); grid-auto-rows:170px; }
+
+  .pricing-grid{ grid-template-columns:1fr; max-width:440px; margin:0 auto; gap:34px; }
+  .price-card--highlight{ transform:none; order:-1; }
+  .price-card--highlight:hover{ transform:translateY(-8px); }
+
+  .contact-grid{ grid-template-columns:1fr; gap:56px; }
+
+  .footer-grid{ grid-template-columns:1fr 1fr; gap:44px 32px; }
+}
+
+
+@media (max-width: 760px){
+  .about, .programs, .trainers, .gallery, .membership, .testimonials, .contact{ padding:88px 0; }
+
+  .hero{ padding-top:120px; }
+  .hero-stats-grid{ grid-template-columns:repeat(2,1fr); }
+  .hero-cta{ flex-direction:column; align-items:flex-start; }
+
+  .tabs{
+    max-width:100%; width:100%; overflow-x:auto; flex-wrap:nowrap; justify-content:flex-start;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab-btn{ flex-shrink:0; }
+
+  .billing-toggle{ max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .billing-toggle::-webkit-scrollbar{ display:none; }
+  .billing-btn{ flex-shrink:0; }
+
+  .gallery-grid{ grid-template-columns:repeat(2,1fr); grid-auto-rows:160px; }
+
+  .mobile-menu{ gap:22px; }
+  .mobile-menu-links{ gap:16px; }
+  .mobile-menu-links a{ font-size:1.55rem; }
+
+  .contact-cards{ grid-template-columns:1fr; }
+
+  .cta-inner{ flex-direction:column; text-align:center; }
+
+  .footer-grid{ grid-template-columns:1fr; text-align:left; }
+  .footer-bottom-inner{ flex-direction:column; text-align:center; gap:6px; }
+
+  .lightbox-nav{ width:42px; height:42px; }
+  .lightbox-prev{ left:12px; } .lightbox-next{ right:12px; }
+  .lightbox-close{ top:14px; right:18px; }
+}
+
+
+@media (max-width: 520px){
+  .container{ padding:0 20px; }
+
+  .logo-text{ font-size:1.05rem; }
+  .logo-mark{ width:34px; height:34px; font-size:1rem; }
+  .navbar-actions{ gap:12px; }
+  .navbar-actions .btn-sm{ padding:10px 18px; font-size:.78rem; }
+
+  .billing-btn{ padding:10px 16px; font-size:.76rem; gap:5px; }
+  .save-chip{ font-size:.58rem; padding:2px 6px; }
+
+  .hero-title{ font-size:clamp(2.3rem, 10vw, 3.2rem); }
+  .hero-desc{ font-size:.96rem; }
+  .btn{ padding:14px 26px; font-size:.86rem; }
+
+  .hero-stats-grid{ grid-template-columns:repeat(2,1fr); }
+  .stat-card{ padding:20px 12px; }
+  .stat-num{ font-size:1.6rem; }
+
+  .about-media-frame--small{ right:0; bottom:-28px; width:58%; }
+  .about-badge{ left:0; top:14px; padding:12px 16px; }
+
+  .section-title{ font-size:clamp(1.7rem, 7vw, 2.3rem); }
+
+  .trainer-grid{ grid-template-columns:1fr; }
+  .trainer-grid .trainer-card:last-child{ grid-column:auto; max-width:none; }
+
+  .gallery-grid{ grid-template-columns:repeat(2,1fr); grid-auto-rows:140px; gap:10px; }
+
+  .price-card{ padding:34px 24px; }
+  .price-value{ font-size:2.1rem; }
+
+  .contact-form{ padding:30px 24px; }
+
+  .testimonial-card p{ font-size:1.12rem; }
+
+  .cta-banner{ padding:56px 0; }
+
+  .footer{ padding-top:56px; }
+}

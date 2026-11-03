@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Maximize2, X } from "lucide-react";
-import { CLIENT_PROJECTS, CONCEPT_PROJECTS, DOMAINS, type ConceptProject, type DomainKey } from "@/lib/data/projects";
+import { ArrowUpRight } from "lucide-react";
+import { CLIENT_PROJECTS, CONCEPT_PROJECTS, DOMAINS, type DomainKey } from "@/lib/data/projects";
 import { scrollToSelector } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
 
@@ -31,8 +31,6 @@ const countFor = (key: DomainKey | "all") =>
 export function DomainExplorer() {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => "");
   const active = keyFromHash(hash);
-  const [open, setOpen] = useState<ConceptProject | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const chipRefs = useRef<Partial<Record<string, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
@@ -42,17 +40,6 @@ export function DomainExplorer() {
   useEffect(() => {
     chipRefs.current[active]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }, [active]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-    document.documentElement.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.documentElement.style.overflow = "";
-    };
-  }, [open]);
 
   const choose = (key: DomainKey | "all") => {
     window.history.replaceState(null, "", key === "all" ? window.location.pathname : `#${key}`);
@@ -124,59 +111,28 @@ export function DomainExplorer() {
                 </a>
               ))}
               {concepts.map((p) => (
-                <button key={p.slug} type="button" onClick={() => setOpen(p)} className="group block text-left active:opacity-80">
+                <a key={p.slug} href={p.demo} target="_blank" rel="noopener noreferrer" className="group block active:opacity-80">
                   <Card src={p.top} alt={`${p.title} concept website`}>
                     <span className="status-pill">Concept</span>
                     <span className="card-action">
-                      <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </Card>
                   <span className="font-display mt-3.5 block text-xl font-bold text-white sm:text-2xl">{p.title}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-white/60">{p.note}</span>
-                </button>
+                </a>
               ))}
             </div>
 
             {concepts.length > 0 && (
               <p className="mt-9 max-w-xl border-t border-white/10 pt-4 text-[13px] leading-relaxed text-white/50">
-                Concepts are design builds that show what is possible. Brand names and contact details have been removed.
+                Concepts are working design builds you can click through. Brand names and contact details have been removed, and their enquiry buttons come straight to Webora.
               </p>
             )}
           </div>
         </div>
       </div>
 
-      <dialog
-        ref={dialogRef}
-        onClose={() => setOpen(null)}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) setOpen(null);
-        }}
-        aria-label={open ? `${open.title} preview` : undefined}
-        className="concept-dialog"
-      >
-        {open && (
-          <div className="flex h-full flex-col overflow-hidden bg-[#10131B] sm:rounded-2xl">
-            <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-2.5 text-white sm:px-5">
-              <div className="min-w-0">
-                <p className="font-display truncate text-lg font-bold">{open.title}</p>
-                <p className="truncate text-xs text-white/60">Concept. Brand and contact details removed.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(null)}
-                aria-label="Close preview"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-navy-deep"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              <Image src={open.full} alt={`Full page of the ${open.title} concept`} width={1000} height={4000} unoptimized className="h-auto w-full" />
-            </div>
-          </div>
-        )}
-      </dialog>
     </section>
   );
 }

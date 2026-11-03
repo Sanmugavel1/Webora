@@ -1,39 +1,28 @@
 import type { Metadata } from "next";
-import { ShieldCheck, Headset, Rocket, Lock } from "lucide-react";
+import { Blocks, Layers, LifeBuoy, ShieldCheck, MessageCircle, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PricingCard } from "@/components/ui/PricingCard";
 import { Reveal } from "@/components/motion/Reveal";
+import { Button } from "@/components/ui/Button";
 import { CtaBand } from "@/components/sections/CtaBand";
-import { PRICING_PACKAGES } from "@/lib/data/pricing";
-import { PHONE_TEL } from "@/lib/constants";
+import { ADITHYA_REVIEW, VR_REVIEW } from "@/lib/data/testimonials";
+import { PHONE_TEL, WHATSAPP_LINK } from "@/lib/constants";
 
-const TRUST_POINTS = [
-  {
-    icon: ShieldCheck,
-    title: "No Hidden Charges",
-    description: "Transparent pricing with no surprises.",
-  },
-  {
-    icon: Headset,
-    title: "Reliable Support",
-    description: "We're here to help you every step of the way.",
-  },
-  {
-    icon: Rocket,
-    title: "Built for Growth",
-    description: "Scalable websites that grow your business.",
-  },
-  {
-    icon: Lock,
-    title: "Secure & Fast",
-    description: "Modern, secure and high-performance websites.",
-  },
+const FACTORS = [
+  { icon: Layers, title: "Size of the website", text: "How many pages you need and how much content they carry." },
+  { icon: Blocks, title: "Features you need", text: "Enquiry forms, an owner admin panel, an online store, payments or order tracking." },
+  { icon: LifeBuoy, title: "Support after launch", text: "How much help you want with updates and changes once you are live." },
+];
+
+const PROMISES = [
+  { icon: Sparkles, title: "Cost-effective", text: "We price to suit growing businesses, startups and new ventures." },
+  { icon: MessageCircle, title: "Requirements first", text: "You only pay for what your business actually needs." },
+  { icon: ShieldCheck, title: "Agreed in writing", text: "Your scope and final price are confirmed before work starts." },
 ];
 
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Simple, transparent web development pricing in INR — Standard, Premium and custom Pro packages, no hidden costs.",
+    "Webora prices every website around your requirements, at a cost-effective rate. Tell us what you need and we'll send you a quote.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -44,58 +33,83 @@ export default function PricingPage() {
         eyebrow="Pricing"
         title={
           <>
-            Simple plans.
+            Your requirements.
             <br />
-            <span className="accent">No surprises.</span>
+            <span className="accent">A cost-effective price.</span>
           </>
         }
-        description="Real prices, real inclusions. Pick a package, or tell us what you need and we'll build around it."
+        description="No fixed packages to squeeze into. Tell us what your business needs, and we'll quote a fair price for exactly that."
       />
 
-      <section className="relative bg-navy-deep py-20 sm:py-24 lg:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-7">
-            {PRICING_PACKAGES.map((pkg, i) => (
-              <PricingCard key={pkg.name} pkg={pkg} delay={i * 0.1} />
-            ))}
-          </div>
-
-          <Reveal className="mt-14 grid grid-cols-1 gap-6 rounded-2xl border border-white/10 bg-white/[0.03] p-7 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-8">
-            {TRUST_POINTS.map((point) => {
-              const Icon = point.icon;
-              return (
-                <div key={point.title} className="flex items-start gap-3.5">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white"
-                    style={{ background: "var(--gradient-primary)" }}
-                  >
-                    <Icon className="h-4.5 w-4.5" strokeWidth={1.75} />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-sm font-semibold text-white">
-                      {point.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-mist">
-                      {point.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+      <section className="relative bg-navy-deep pb-20 sm:pb-28">
+        <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-10">
+          <Reveal className="flex flex-col gap-3 sm:flex-row">
+            <Button href="/contact">Get your quote</Button>
+            <Button href={WHATSAPP_LINK} external variant="secondary" showArrow={false}>
+              Chat on WhatsApp
+            </Button>
           </Reveal>
 
-          <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-white/35">
-            All prices are in INR. Hosting renews annually at ₹4,000 after
-            the first free year. Pricing is current as shared with us and
-            may be revised — call to confirm before starting your project.
-          </p>
+          <Reveal className="mt-16 lg:mt-24">
+            <p className="eyebrow mb-5 text-xs font-semibold uppercase text-blue-soft">What shapes your quote</p>
+          </Reveal>
+          <ol className="grid grid-cols-1 border-t border-white/15 lg:grid-cols-3 lg:gap-10">
+            {FACTORS.map(({ icon: Icon, title, text }, i) => (
+              <Reveal key={title} delay={i * 0.08} as="div">
+                <li className="flex h-full gap-5 border-b border-white/15 py-7 lg:flex-col lg:border-b-0 lg:py-10">
+                  <Icon className="h-7 w-7 shrink-0 text-blue-soft" strokeWidth={1.5} aria-hidden="true" />
+                  <div>
+                    <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h2>
+                    <p className="mt-2 text-base leading-relaxed text-white/70">{text}</p>
+                  </div>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="bg-blue py-16 text-white sm:py-24">
+        <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-3 lg:px-10">
+          {PROMISES.map(({ icon: Icon, title, text }, i) => (
+            <Reveal key={title} delay={i * 0.08}>
+              <Icon className="h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
+              <h2 className="font-display mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+              <p className="mt-3 text-[1.0625rem] leading-relaxed text-white/85">{text}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-[#F2F4F9] py-16 text-navy-deep sm:py-24">
+        <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-10">
+          <Reveal>
+            <figure>
+              <blockquote className="font-display text-[clamp(1.6rem,3vw,2.8rem)] font-bold leading-[1.1] tracking-tight">
+                &ldquo;{ADITHYA_REVIEW.rest[1].split("—")[0].trim()}.&rdquo;
+              </blockquote>
+              <figcaption className="mt-5 text-sm text-navy-deep/60">
+                {ADITHYA_REVIEW.author}, {ADITHYA_REVIEW.business}
+              </figcaption>
+            </figure>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <figure>
+              <blockquote className="font-display text-[clamp(1.6rem,3vw,2.8rem)] font-bold leading-[1.1] tracking-tight">
+                &ldquo;{VR_REVIEW.letter[2].split(". ")[0]}.&rdquo;
+              </blockquote>
+              <figcaption className="mt-5 text-sm text-navy-deep/60">
+                {VR_REVIEW.business}, {VR_REVIEW.location}
+              </figcaption>
+            </figure>
+          </Reveal>
         </div>
       </section>
 
       <CtaBand
-        heading="Let's build something great."
-        subtext="Tell us about your business and what you need — we'll get back to you with next steps."
-        primary={{ label: "Get in touch", href: "/contact" }}
+        heading={<>Tell us what you need. <span className="accent">We&rsquo;ll price it fairly.</span></>}
+        subtext="Share your requirements and we'll get back to you with a clear, cost-effective quote."
+        primary={{ label: "Get your quote", href: "/contact" }}
         secondary={{ label: "Call now", href: `tel:${PHONE_TEL}`, external: false }}
       />
     </>

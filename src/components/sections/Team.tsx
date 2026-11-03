@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { TEAM_MEMBERS } from "@/lib/data/team";
@@ -64,6 +65,16 @@ export function Team() {
                     ))}
                   </ul>
                 </div>
+                {m.portfolio && (
+                  <a
+                    href={m.portfolio}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-navy-deep transition-transform hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
+                  >
+                    View {m.name.split(" ")[0]}&rsquo;s portfolio <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
               </Reveal>
             </div>
           </section>

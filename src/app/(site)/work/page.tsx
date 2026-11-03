@@ -31,7 +31,7 @@ export default function WorkPage() {
         heading={<>Your business could be <span className="accent">next.</span></>}
         subtext="Tell us what you do and who you want to reach. We'll show you what your website could become."
         primary={{ label: "Start your project", href: "/contact" }}
-        secondary={{ label: "See pricing", href: "/pricing" }}
+        secondary={{ label: "How we price", href: "/pricing" }}
       />
     </>
   );

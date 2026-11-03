@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta content="noindex,nofollow" name="robots"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Baby &amp; Kids Store | Concept by Webora</title>
+
+<link href="css/style.css" rel="stylesheet"/>
+<style>:root{--bar:0px!important}@media(max-width:767px){#webora-concept-ribbon{bottom:76px!important}}</style></head>
+<body data-page="cart"><div aria-hidden="true" hidden=""><footer id="site-footer"></footer></div>
+<header class="site-header" id="site-header"></header>
+<div class="page-banner">
+<div class="container">
+<h1>Your Shopping Cart</h1>
+
+</div>
+</div>
+<div class="container" id="cart-root"></div>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/main.js"></script>
+
+<script>
+    function cartRowHTML(item) {
+      return `
+      <div class="cart-row" data-row="${item.id}">
+        <a href="product.html?id=${item.id}"><img src="${item.img}" alt="${item.name}"></a>
+        <div>
+          <a class="name" href="product.html?id=${item.id}">${item.name}</a>
+          <div class="age">Age: ${item.age}</div>
+          <button class="remove" data-remove="${item.id}">Remove</button>
+        </div>
+        <div class="qty-stepper">
+          <button data-dec="${item.id}">−</button>
+          <span>${item.qty}</span>
+          <button data-inc="${item.id}">+</button>
+        </div>
+        <div class="price">${formatINR(item.price * item.qty)}</div>
+        <div style="font-size:11.5px;color:#a79bb5;">${formatINR(item.price)} each</div>
+      </div>`;
+    }
+
+    function renderCartPage() {
+      const items = cartItemsWithData();
+      const root = document.getElementById("cart-root");
+
+      if (!items.length) {
+        root.innerHTML = `
+          <div class="empty-cart">
+            <div class="em-icon">🛍️</div>
+            <h2>Your cart is feeling light!</h2>
+            <p style="color:var(--ink-soft);margin-top:8px;">Add some royal treats for your little one.</p>
+            <a class="btn btn-gold" style="margin-top:24px;" href="shop.html">Start Shopping</a>
+          </div>`;
+        return;
+      }
+
+      const code = getAppliedCoupon();
+      root.innerHTML = `
+        <div class="cart-layout">
+          <div>
+            <div class="cart-table" id="cart-rows">${items.map(cartRowHTML).join("")}</div>
+            <a href="shop.html" class="btn btn-outline" style="margin-top:20px;">← Continue Shopping</a>
+          </div>
+          <div class="summary-box">
+            <h4>Order Summary</h4>
+            <div class="summary-row"><span>Price (${items.reduce((s, i) => s + i.qty, 0)} items)</span><span>${formatINR(cartMrpTotal())}</span></div>
+            <div class="summary-row"><span>Product Discount</span><span class="green">− ${formatINR(cartMrpTotal() - cartSubtotal())}</span></div>
+            ${code ? `<div class="summary-row"><span>Coupon (${code})</span><span class="green">− ${formatINR(couponDiscountAmount())}</span></div>` : ""}
+            <div class="summary-row"><span>Delivery</span><span>${shippingFee() === 0 ? '<span class="green">FREE</span>' : formatINR(shippingFee())}</span></div>
+            <div class="coupon-box">
+              <input type="text" id="coupon-input" placeholder="Enter coupon code" value="${code}">
+              <button class="btn btn-ghost-gold btn-sm" id="apply-coupon">Apply</button>
+            </div>
+            <div id="coupon-msg"></div>
+            <div class="summary-row total"><span>Total Amount</span><span>${formatINR(cartGrandTotal())}</span></div>
+            <a href="checkout.html" class="btn btn-royal btn-block" style="margin-top:16px;">Proceed to Checkout</a>
+            <p style="font-size:11.5px;color:#a79bb5;margin-top:12px;text-align:center;">Try codes: SAVE10 · WELCOME15 · GOLD20</p>
+          </div>
+        </div>`;
+
+      root.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => {
+        const id = b.getAttribute("data-inc");
+        const item = readCart().find(i => i.id === id);
+        updateCartQty(id, (item ? item.qty : 0) + 1);
+        renderCartPage();
+      }));
+      root.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => {
+        const id = b.getAttribute("data-dec");
+        const item = readCart().find(i => i.id === id);
+        updateCartQty(id, (item ? item.qty : 1) - 1);
+        renderCartPage();
+      }));
+      root.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+        removeFromCart(b.getAttribute("data-remove"));
+        renderCartPage();
+      }));
+      document.getElementById("apply-coupon").addEventListener("click", () => {
+        const val = document.getElementById("coupon-input").value;
+        const pct = applyCoupon(val);
+        const msg = document.getElementById("coupon-msg");
+        if (pct) {
+          msg.innerHTML = `<p class="coupon-msg ok">🎉 Coupon applied! You saved an extra ${pct}%.</p>`;
+        } else {
+          msg.innerHTML = `<p class="coupon-msg err">Invalid coupon code. Try SAVE10, WELCOME15 or GOLD20.</p>`;
+        }
+        renderCartPage();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderCartPage);
+  </script>
+<a href="/work" id="webora-concept-ribbon" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#05070d;color:#fff;font:600 12px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2)">Concept by Webora <span style="opacity:.65">← Back</span></a></body>
+</html>

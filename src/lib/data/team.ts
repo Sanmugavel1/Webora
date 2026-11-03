@@ -6,6 +6,8 @@ export interface TeamMember {
   role: string;
   quote: string;
   bio: string;
+  /** Personal site, shown as a button on the team profile. */
+  portfolio?: string;
   /** Set once a real headshot is available — see TeamCard for the placeholder it falls back to. */
   photo?: string;
 }
@@ -20,6 +22,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
       "“We don’t just ship code, we build the engine your business runs on.”",
     bio: "Owns the architecture end to end — from a fast, reliable build to a site that keeps working long after launch.",
     photo: "/team/sanmugavel.jpg",
+    portfolio: "https://sanmugavelportfolio.vercel.app",
   },
   {
     name: "Naveen",

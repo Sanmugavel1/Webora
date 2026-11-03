@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head><meta content="noindex,nofollow" name="robots"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title id="page-title">Baby &amp; Kids Store | Concept by Webora</title>
+
+<link href="css/style.css" rel="stylesheet"/>
+<style>:root{--bar:0px!important}@media(max-width:767px){#webora-concept-ribbon{bottom:76px!important}}</style></head>
+<body data-page="product"><div aria-hidden="true" hidden=""><footer id="site-footer"></footer></div>
+<header class="site-header" id="site-header"></header>
+<div class="container">
+<div class="breadcrumb" id="breadcrumb"></div>
+</div>
+<div class="container pdp-layout" id="pdp-root">
+
+</div>
+<div class="container" id="related-section" style="padding-bottom:70px;">
+<div class="section-head">
+<div><span class="eyebrow">You May Also Like</span><h2>Related Products</h2></div>
+</div>
+<div class="product-grid" id="related-grid"></div>
+</div>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/main.js"></script>
+
+<script>
+    const pid = new URLSearchParams(location.search).get("id");
+    const product = getProductById(pid) || PRODUCTS[0];
+    let qty = 1;
+
+    function renderPDP() {
+      document.getElementById("page-title").textContent = product.name + " — Your Brand";
+      const cat = getCategory(product.cat);
+      document.getElementById("breadcrumb").innerHTML =
+        `<a href="index.html">Home</a> / <a href="shop.html?cat=${product.cat}">${cat ? cat.name : ""}</a> / <span>${product.name}</span>`;
+
+      const off = discountPct(product);
+      const wished = isWishlisted(product.id);
+
+      document.getElementById("pdp-root").innerHTML = `
+        <div class="pdp-gallery">
+          <div class="main-img"><img id="main-img" src="${product.img}" alt="${product.name}"></div>
+          <div class="pdp-thumbs">
+            <div class="active"><img src="${product.img}" alt=""></div>
+            <div><img src="${product.img}" alt="" style="filter:sepia(.15);"></div>
+            <div><img src="${product.img}" alt="" style="filter:brightness(1.08);"></div>
+          </div>
+        </div>
+        <div class="pdp-info">
+          <a class="p-cat-link" href="shop.html?cat=${product.cat}">${cat ? cat.name : ""}</a>
+          <h1>${product.name}</h1>
+          <div class="pdp-rating-row">
+            <span class="stars">★ ${product.rating}</span>
+            <span>${product.reviews.toLocaleString("en-IN")} ratings</span>
+            <span>•</span>
+            <span>${product.badge || "In Stock"}</span>
+          </div>
+          <div class="pdp-price-box">
+            <div class="pdp-price-row">
+              <span class="now">${formatINR(product.price)}</span>
+              <span class="mrp">${formatINR(product.mrp)}</span>
+              <span class="off">${off}% off</span>
+            </div>
+            <ul class="pdp-offers">
+              <li><span class="ic">🎁</span> Extra 10% off on prepaid orders — code SAVE10</li>
+              <li><span class="ic">🚚</span> Free delivery on orders above ₹599</li>
+              <li><span class="ic">↩️</span> 30-day easy returns &amp; exchange</li>
+            </ul>
+          </div>
+          <div class="pdp-selectors">
+            <label>Age Group: <strong>${product.age}</strong></label>
+            <label style="margin-top:16px;">Quantity</label>
+            <div class="qty-stepper">
+              <button id="qty-minus">−</button>
+              <span id="qty-val">1</span>
+              <button id="qty-plus">+</button>
+            </div>
+          </div>
+          <div class="pdp-actions">
+            <button class="btn btn-gold" id="pdp-add">Add to Cart</button>
+            <a class="btn btn-royal" href="checkout.html" id="pdp-buy">Buy Now</a>
+            <button class="btn btn-outline" id="pdp-wish">${wished ? "♥ Wishlisted" : "♡ Add to Wishlist"}</button>
+          </div>
+          <div class="pdp-trust">
+            <div>🛡️ Certified Safe</div>
+            <div>🚚 Ships in 24 hrs</div>
+            <div>💳 COD Available</div>
+            <div>👑 Premium Packaging</div>
+          </div>
+          <div class="pdp-tabs">
+            <div class="tab-heads">
+              <button class="active" data-tab="desc">Description</button>
+              <button data-tab="spec">Specifications</button>
+              <button data-tab="rev">Reviews (${product.reviews.toLocaleString("en-IN")})</button>
+            </div>
+            <div class="tab-panel active" id="tab-desc"><p>${product.desc}</p></div>
+            <div class="tab-panel" id="tab-spec">
+              <table class="spec-table">
+                <tr><td>Brand</td><td>Your Brand</td></tr>
+                <tr><td>Category</td><td>${cat ? cat.name : ""}</td></tr>
+                <tr><td>Suitable Age</td><td>${product.age}</td></tr>
+                <tr><td>Material</td><td>Premium, safety-tested, child-friendly materials</td></tr>
+                <tr><td>Country of Origin</td><td>India</td></tr>
+                <tr><td>Warranty</td><td>Not Applicable</td></tr>
+              </table>
+            </div>
+            <div class="tab-panel" id="tab-rev">
+              <div class="testi-card" style="margin-bottom:14px;">
+                <div class="testi-stars">★★★★★</div>
+                <p class="msg">Exactly as described, great quality and my kid loves it!</p>
+                <div class="testi-person"><div class="testi-avatar">A</div><div><strong>Ananya G.</strong><span>Verified Buyer</span></div></div>
+              </div>
+              <div class="testi-card">
+                <div class="testi-stars">★★★★☆</div>
+                <p class="msg">Good value for money, packaging was premium and delivery was quick.</p>
+                <div class="testi-person"><div class="testi-avatar">V</div><div><strong>Vikram T.</strong><span>Verified Buyer</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById("qty-plus").addEventListener("click", () => { qty++; document.getElementById("qty-val").textContent = qty; });
+      document.getElementById("qty-minus").addEventListener("click", () => { qty = Math.max(1, qty - 1); document.getElementById("qty-val").textContent = qty; });
+      document.getElementById("pdp-add").addEventListener("click", () => {
+        addToCart(product.id, qty);
+        showToast(`${product.name} added to cart`);
+      });
+      document.getElementById("pdp-buy").addEventListener("click", () => { addToCart(product.id, qty); });
+      document.getElementById("pdp-wish").addEventListener("click", (e) => {
+        const active = toggleWishlist(product.id);
+        e.target.textContent = active ? "♥ Wishlisted" : "♡ Add to Wishlist";
+      });
+      document.querySelectorAll(".tab-heads button").forEach(btn => btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-heads button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.getAttribute("data-tab")).classList.add("active");
+      }));
+
+      const related = PRODUCTS.filter(p => p.cat === product.cat && p.id !== product.id).slice(0, 4);
+      renderGrid("related-grid", related.length ? related : PRODUCTS.filter(p => p.id !== product.id).slice(0, 4));
+    }
+
+    document.addEventListener("DOMContentLoaded", renderPDP);
+  </script>
+<a href="/work" id="webora-concept-ribbon" style="position:fixed;left:12px;bottom:12px;z-index:2147483647;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#05070d;color:#fff;font:600 12px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2)">Concept by Webora <span style="opacity:.65">← Back</span></a></body>
+</html>

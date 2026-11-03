@@ -28,9 +28,9 @@ export default function TeamPage() {
       <Team />
 
       <CtaBand
-        heading="Simple plans. No surprises."
-        subtext="Real pricing, real inclusions, no guesswork — see what it takes to get online."
-        primary={{ label: "See pricing", href: "/pricing" }}
+        heading="A fair price for your requirements."
+        subtext="No fixed packages. Tell us what you need and we'll quote a cost-effective price."
+        primary={{ label: "How we price", href: "/pricing" }}
         secondary={{ label: "Talk to us", href: "/contact" }}
       />
     </>

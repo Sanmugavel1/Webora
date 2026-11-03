@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../public/showcase";
 
 /* Gates hover-only micro-interactions to devices that actually have a
    precise pointer, so tap/touch never gets stuck in a "hover" state. */
@@ -446,23 +447,6 @@ select:focus-visible,
   100% {
     box-shadow: 0 0 0 28px rgba(255, 255, 255, 0);
   }
-}
-
-/* Concept preview */
-.concept-dialog {
-  width: min(1100px, calc(100vw - 24px));
-  height: calc(100dvh - 24px);
-  padding: 0;
-  border: 0;
-  max-width: none;
-  max-height: none;
-  margin: auto;
-  background: transparent;
-}
-
-.concept-dialog::backdrop {
-  background: rgba(3, 5, 10, 0.85);
-  backdrop-filter: blur(8px);
 }
 
 .footer-wordmark {
@@ -1011,11 +995,6 @@ html.launch-active .hero-line > span {
   .launch-mark {
     width: 96px;
     height: 96px;
-  }
-
-  .concept-dialog {
-    width: 100vw;
-    height: 100dvh;
   }
 
   /* No hover on phones: the captured page moves as you scroll past it. */
