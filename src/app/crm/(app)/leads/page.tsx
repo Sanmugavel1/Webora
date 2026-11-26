@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { Download, Search, Shapes, UserPlus } from "lucide-react";
 import { requireUser } from "@/lib/crm/auth";
 import { q } from "@/lib/crm/db";
@@ -32,6 +33,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
   if (one(sp.new) === "1") redirect("/crm/leads/new");
 
   const page = Math.max(1, Number(one(sp.page)) || 1);
+  const mobile = /Mobi|Android|iPhone|iPad/i.test((await headers()).get("user-agent") ?? "");
   const w = leadWhere({ q: term, stage, source, tag, domain });
   const order = { recent: "l.created_at DESC", updated: "l.updated_at DESC", value: "l.value DESC", followup: "l.next_followup_at ASC NULLS LAST" }[sort] ?? "l.created_at DESC";
 
@@ -62,7 +64,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
         actions={
           <>
             <Link href="/crm/domains" className="crm-btn crm-btn-ghost"><Shapes className="h-4 w-4" /> Domains</Link>
-            <ImportCsv />
+            <ImportCsv domains={domains.map((d) => d.domain)} />
             <Link href="/crm/leads/new" className="crm-btn crm-btn-primary"><UserPlus className="h-4 w-4" /> Create lead</Link>
             <a href="/crm/export" className="crm-btn crm-btn-ghost"><Download className="h-4 w-4" /> Export</a>
           </>
@@ -110,6 +112,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/crm/leads"
         <>
           <LeadsTable
             key={`${page}-${term}-${stage}-${source}-${tag}-${domain}-${sort}`}
+            mobile={mobile}
             leads={leads.map((l) => ({
               id: l.id, name: l.name, business: l.business, domain: l.domain, email: l.email, phone: l.phone, service: l.service, source: l.source,
               stage: l.stage, value: l.value, tags: l.tags, agent_name: l.agent_name,

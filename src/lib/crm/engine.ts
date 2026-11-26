@@ -297,6 +297,8 @@ export type ImportRow = {
  * one request. Duplicates (same email/phone) inside the file or already in the
  * CRM are merged, exactly like single leads.
  */
+const nameKey = (r: { name: string; business: string }) => `${r.name.toLowerCase()}|${r.business.toLowerCase()}`;
+
 export async function importLeads(rows: ImportRow[], opts: { userId: number; startFollowups: boolean }) {
   let merged = 0;
   const seen = new Map<string, number>();
@@ -315,7 +317,11 @@ export async function importLeads(rows: ImportRow[], opts: { userId: number; sta
       value: Math.max(0, Math.round(raw.value || 0)),
     };
     if (!r.name) continue;
-    const keys = [r.email && `e:${r.email}`, r.phone && `p:${r.phone}`].filter(Boolean) as string[];
+    // No email/phone: fall back to name + business, so importing the same
+    // list twice doesn't create a second copy of every lead.
+    const keys = (r.email || r.phone
+      ? [r.email && `e:${r.email}`, r.phone && `p:${r.phone}`]
+      : [`n:${nameKey(r)}`]).filter(Boolean) as string[];
     const hit = keys.map((k) => seen.get(k)).find((i) => i !== undefined);
     if (hit !== undefined) {
       const u = uniq[hit];
@@ -324,6 +330,7 @@ export async function importLeads(rows: ImportRow[], opts: { userId: number; sta
       u.email ||= r.email;
       u.phone ||= r.phone;
       u.service ||= r.service;
+      u.notes ||= r.notes;
       keys.forEach((k) => seen.set(k, hit));
       merged++;
       continue;
@@ -346,11 +353,25 @@ export async function importLeads(rows: ImportRow[], opts: { userId: number; sta
       if (e.email && !byEmail.has(e.email)) byEmail.set(e.email, e.id);
       if (e.phone && !byPhone.has(e.phone)) byPhone.set(e.phone, e.id);
     }
+    // Leads saved earlier without any phone/email (e.g. a list imported before
+    // its phone column was picked) are matched on name + business, and get the
+    // phone/email filled in instead of a second copy being made.
+    const byName = new Map<string, number>();
+    for (const e of (
+      await c.query<{ id: number; k: string }>(
+        "SELECT id, lower(trim(name)) || '|' || lower(trim(business)) AS k FROM crm_leads WHERE email = '' AND phone = '' AND lower(trim(name)) = ANY($1::text[]) ORDER BY id",
+        [[...new Set(uniq.map((r) => r.name.toLowerCase()))]],
+      )
+    ).rows) if (!byName.has(e.k)) byName.set(e.k, e.id);
 
     const fresh: ImportRow[] = [];
     const matches: (ImportRow & { id: number })[] = [];
     for (const r of uniq) {
-      const id = (r.email && byEmail.get(r.email)) || (r.phone && byPhone.get(r.phone));
+      let id = (r.email && byEmail.get(r.email)) || (r.phone && byPhone.get(r.phone));
+      if (!id && byName.has(nameKey(r))) {
+        id = byName.get(nameKey(r));
+        byName.delete(nameKey(r)); // one file row fills one old lead
+      }
       if (id) matches.push({ ...r, id });
       else fresh.push(r);
     }
@@ -363,8 +384,9 @@ export async function importLeads(rows: ImportRow[], opts: { userId: number; sta
            email = CASE WHEN l.email = '' THEN x.email ELSE l.email END,
            phone = CASE WHEN l.phone = '' THEN x.phone ELSE l.phone END,
            service = CASE WHEN x.service <> '' THEN x.service ELSE l.service END,
+           notes = CASE WHEN l.notes = '' THEN x.notes ELSE l.notes END,
            updated_at = now()
-         FROM jsonb_to_recordset($1::jsonb) AS x(id int, business text, domain text, email text, phone text, service text)
+         FROM jsonb_to_recordset($1::jsonb) AS x(id int, business text, domain text, email text, phone text, service text, notes text)
          WHERE l.id = x.id`,
         [JSON.stringify(matches)],
       );
