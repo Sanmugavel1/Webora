@@ -1,3 +1,8 @@
+/* Fix the cascade-layer order up front. This file can load before Tailwind's,
+   and the first @layer seen sets the order — without this, Tailwind's base
+   reset (border: 0, padding: 0) would beat the CRM inputs, buttons and tables. */
+@layer properties, theme, base, components, utilities;
+
 /* CRM app surface — same navy/blue/violet language as the marketing site,
    tuned for dense, long-session reading. */
 .crm {

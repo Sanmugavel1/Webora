@@ -34,6 +34,11 @@ export function DomainTable({ rows, blank }: { rows: Row[]; blank: Row | null })
   function add(e: React.FormEvent) {
     e.preventDefault();
     setMsg("");
+    if (!name.trim()) {
+      setMsg("Type the new domain name in the box first.");
+      (e.currentTarget as HTMLFormElement).querySelector("input")?.focus();
+      return;
+    }
     run(async () => {
       const r = await createDomainAction(name);
       if (r.error) setMsg(r.error);
@@ -60,7 +65,7 @@ export function DomainTable({ rows, blank }: { rows: Row[]; blank: Row | null })
     <>
       <form onSubmit={add} className="mb-4 flex flex-wrap items-center gap-2">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New domain, e.g. Bakery" maxLength={60} className="crm-input max-w-xs flex-1" aria-label="New domain name" />
-        <button disabled={pending || !name.trim()} className="crm-btn crm-btn-primary"><Plus className="h-4 w-4" /> Add domain</button>
+        <button disabled={pending} className="crm-btn crm-btn-primary"><Plus className="h-4 w-4" /> {pending ? "Adding…" : "Add domain"}</button>
         {msg && <span className="text-sm text-rose-300">{msg}</span>}
       </form>
 
