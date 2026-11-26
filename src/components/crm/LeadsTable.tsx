@@ -157,7 +157,7 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
                   Select all {total.toLocaleString("en-IN")} matching leads
                 </button>
               )}
-              <span className="ml-auto flex gap-2">
+              <span className="ml-auto flex flex-wrap gap-2">
                 <button onClick={() => setOpen((o) => (o === "whatsapp" ? "" : "whatsapp"))} className="crm-btn crm-btn-wa crm-btn-sm"><MessageCircle className="h-3.5 w-3.5" /> Send WhatsApp</button>
                 <button onClick={() => setOpen((o) => (o === "email" ? "" : "email"))} className="crm-btn crm-btn-primary crm-btn-sm"><CalendarClock className="h-3.5 w-3.5" /> Schedule email</button>
                 <button disabled={deleting} onClick={() => setOpen((o) => (o === "domain" ? "" : "domain"))} className="crm-btn crm-btn-ghost crm-btn-sm"><Shapes className="h-3.5 w-3.5" /> Move to domain</button>
