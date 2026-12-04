@@ -82,4 +82,18 @@
 .crm details > summary::-webkit-details-marker { display: none; }
 
 .crm-kanban-col[data-over="true"] { outline: 2px dashed var(--color-blue); outline-offset: -4px; }
+
+/* Menus and toasts ease in; the bar shows a page or list is on its way. */
+.crm-pop { animation: crm-pop 0.14s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.crm-progress { position: fixed; inset: 0 0 auto 0; z-index: 70; height: 2px; overflow: hidden; pointer-events: none; animation: crm-fade 0.2s 0.12s both; }
+.crm-progress::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--gradient-primary); animation: crm-slide 0.9s ease-in-out infinite; }
+.crm a, .crm button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+}
+
+@keyframes crm-pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+@keyframes crm-fade { from { opacity: 0; } }
+@keyframes crm-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .crm-pop { animation: none; }
+  .crm-progress::after { width: 100%; animation: none; }
 }

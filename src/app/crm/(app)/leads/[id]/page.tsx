@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Bot, Mail, MessageCircle, MessageSquare, Phone, Sparkles, StickyNote, Users, Workflow } from "lucide-react";
 import { listUsers, requireUser } from "@/lib/crm/auth";

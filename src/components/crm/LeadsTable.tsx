@@ -1,15 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { memo, useCallback, useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import Link from "@/components/crm/HoverLink";
+import { memo, useMemo, useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarClock, MessageCircle, Pencil, Shapes, SkipForward, Trash2, X } from "lucide-react";
-import { deleteLeadsAction, noWhatsappAction, scheduleEmailAction, setDomainAction, whatsappSentAction } from "@/app/crm/actions";
+import { CalendarClock, MessageCircle, MessageCircleOff, Pencil, Phone, Plus, Shapes, SkipForward, Trash2, X } from "lucide-react";
+import { deleteLeadsAction, noWhatsappAction, onWhatsappAction, scheduleEmailAction, setDomainAction, whatsappSentAction } from "@/app/crm/actions";
 import { NO_WHATSAPP_TAG, sourceLabel, type StageId } from "@/lib/crm/config";
 import { fmtDate, inr, timeAgo } from "@/lib/crm/format";
 import { renderTemplate, waLink } from "@/lib/crm/template";
 import { StageBadge } from "./ui";
 import { WaConfirm } from "./WaConfirm";
+import { anchorTo, DomainPicker, type Anchor } from "./DomainPicker";
+import { toast, toastOffline } from "./Toaster";
 import { cn } from "@/lib/utils";
 
 export type LeadRow = {
@@ -28,7 +30,7 @@ export type LeadRow = {
   next_followup_at: string | null;
   created_at: string;
 };
-type Filter = { q: string; stage: string; source: string; tag: string; domain: string };
+type Filter = { q: string; stage: string; source: string; tag: string; domain: string; wa: string };
 type Tpl = { id: number; name: string; subject: string; body: string };
 type WaTpl = { id: number; name: string; body: string; domain: string };
 
@@ -48,7 +50,43 @@ const defaultDay = () => (new Date(Date.now() + 5.5 * 3600_000).getUTCHours() < 
 const WIDE = "(min-width: 768px)";
 function subscribeWide(fn: () => void) { const m = window.matchMedia(WIDE); m.addEventListener("change", fn); return () => m.removeEventListener("change", fn); }
 
-export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, emailReady, domains, mobile = false }: { leads: LeadRow[]; total: number; filter: Filter; emailTemplates: Tpl[]; waTemplates: WaTpl[]; emailReady: boolean; domains: string[]; mobile?: boolean }) {
+/** A change shown straight away, before the server has confirmed it. */
+type Change =
+  | { do: "domain"; ids: Set<number> | null; domain: string }
+  | { do: "remove"; ids: Set<number> | null }
+  | { do: "whatsapp"; id: number; on: boolean }
+  | { do: "sent"; id: number };
+
+/** Applies a change to the rows on screen; ones that no longer belong in this list drop out. */
+function applyChange(rows: LeadRow[], c: Change, f: Filter): LeadRow[] {
+  const hit = (id: number) => ("id" in c ? c.id === id : !c.ids || c.ids.has(id));
+  return rows.flatMap((l) => {
+    if (!hit(l.id)) return [l];
+    if (c.do === "remove") return [];
+    if (c.do === "domain") {
+      const stays = !f.domain || (f.domain === "none" ? !c.domain : f.domain.toLowerCase() === c.domain.toLowerCase());
+      return stays ? [{ ...l, domain: c.domain }] : [];
+    }
+    if (c.do === "sent") {
+      if (l.stage !== "new") return [l];
+      return f.stage === "new" ? [] : [{ ...l, stage: "contacted" as StageId }];
+    }
+    if (f.wa === (c.on ? "no" : "yes")) return [];
+    const tags = l.tags.filter((t) => t !== NO_WHATSAPP_TAG);
+    return [{ ...l, tags: c.on ? tags : [...tags, NO_WHATSAPP_TAG] }];
+  });
+}
+
+/** Row actions; one stable object so memoised rows don't re-render. */
+type RowActions = {
+  toggle: (id: number) => void;
+  remove: (l: LeadRow) => void;
+  domain: (l: LeadRow, el: HTMLElement) => void;
+  sent: (id: number, text: string, format?: string) => void;
+  whatsapp: (l: LeadRow, on: boolean) => void;
+};
+
+export function LeadsTable({ leads: serverLeads, total, filter, emailTemplates, waTemplates, emailReady, domains, mobile = false }: { leads: LeadRow[]; total: number; filter: Filter; emailTemplates: Tpl[]; waTemplates: WaTpl[]; emailReady: boolean; domains: string[]; mobile?: boolean }) {
   // Only one layout is built: the table on wide screens, cards on phones.
   // (Building both doubled the page on phones.) The server guesses from the device.
   const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => !mobile);
@@ -65,49 +103,91 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [allMatching, setAllMatching] = useState(false);
   const [open, setOpen] = useState<"" | "email" | "domain" | "whatsapp">("");
-  const [deleting, startDelete] = useTransition();
+  const [busy, startBulk] = useTransition();
+  const [, start] = useTransition();
+  const [leads, change] = useOptimistic(serverLeads, (rows: LeadRow[], c: Change) => applyChange(rows, c, filter));
+  const [picker, setPicker] = useState<{ lead: LeadRow; at: Anchor } | null>(null);
   const router = useRouter();
   const pageIds = leads.map((l) => l.id);
   const allOnPage = pageIds.length > 0 && pageIds.every((id) => sel.has(id));
   const count = allMatching ? total : sel.size;
 
-  const toggle = useCallback((id: number) => {
-    setAllMatching(false);
-    setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  }, [setAllMatching, setSel]);
   function togglePage() {
     setAllMatching(false);
     setSel((s) => { const n = new Set(s); pageIds.forEach((id) => (allOnPage ? n.delete(id) : n.add(id))); return n; });
   }
-  const clear = useCallback(() => { setSel(new Set()); setAllMatching(false); setOpen(""); }, [setSel, setAllMatching, setOpen]);
+  const clear = () => { setSel(new Set()); setAllMatching(false); setOpen(""); };
 
-  function setDomain(target: { ids: number[] | null; filter: Filter | null }, d: string) {
-    startDelete(async () => {
+  const row = useMemo<RowActions>(() => {
+    // Show the change now, save it behind the scenes; if saving fails React puts the row back.
+    const run = (c: Change, save: () => Promise<unknown>, done?: () => void) =>
+      start(async () => {
+        change(c);
+        try { await save(); done?.(); } catch { toastOffline(); }
+      });
+    const drop = (id: number) => setSel((s) => { if (!s.has(id)) return s; const n = new Set(s); n.delete(id); return n; });
+    return {
+      toggle: (id) => {
+        setAllMatching(false);
+        setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+      },
+      remove: (l) => {
+        if (!confirm(`Delete ${l.name} and their whole history? This can't be undone.`)) return;
+        drop(l.id);
+        run({ do: "remove", ids: new Set([l.id]) }, () => deleteLeadsAction({ ids: [l.id], filter: null }), () => toast(`Deleted ${l.name}`));
+      },
+      domain: (lead, el) => setPicker({ lead, at: anchorTo(el) }),
+      sent: (id, text, format) => run({ do: "sent", id }, () => whatsappSentAction(id, text, format)),
+      whatsapp: (l, on) => {
+        const save = (v: boolean) => () => (v ? onWhatsappAction(l.id) : noWhatsappAction({ leadId: l.id }));
+        run({ do: "whatsapp", id: l.id, on }, save(on), () =>
+          toast(on ? `${l.name} is back in the WhatsApp tab` : `${l.name} moved to “No WhatsApp”`, { undo: () => run({ do: "whatsapp", id: l.id, on: !on }, save(!on)) }));
+      },
+    };
+  }, [change, start, setSel, setAllMatching, setPicker]);
+
+  function pickDomain(l: LeadRow, d: string) {
+    setPicker(null);
+    if (d === l.domain) return;
+    const move = (to: string, done?: () => void) =>
+      start(async () => {
+        change({ do: "domain", ids: new Set([l.id]), domain: to });
+        try { await setDomainAction({ ids: [l.id], filter: null }, to); done?.(); } catch { toastOffline(); }
+      });
+    move(d, () => toast(d ? `${l.name} → ${d}` : `${l.name} removed from ${l.domain}`, { undo: () => move(l.domain) }));
+  }
+
+  const target = () => (allMatching ? { ids: null, filter } : { ids: [...sel], filter: null });
+  const picked = () => (allMatching ? null : new Set(sel));
+
+  function bulkDomain(d: string) {
+    const n = count, t = target(), ids = picked();
+    startBulk(async () => {
+      change({ do: "domain", ids, domain: d });
       try {
-        await setDomainAction(target, d); // the action refreshes the page itself
+        const r = await setDomainAction(t, d);
         clear();
-      } catch {
-        alert("Couldn't reach the server — check your connection and try again.");
-      }
+        toast(`${r.updated.toLocaleString("en-IN")} lead${n === 1 ? "" : "s"} ${d ? `moved to ${d}` : "now without a domain"}`);
+      } catch { toastOffline(); }
     });
   }
 
-  const remove = useCallback((target: { ids: number[] | null; filter: Filter | null }, n: number, label?: string) => {
-    const what = label ?? `${n.toLocaleString("en-IN")} lead${n === 1 ? "" : "s"}`;
-    if (!confirm(`Delete ${what} and their whole history? This can't be undone.`)) return;
-    startDelete(async () => {
+  function bulkRemove() {
+    const n = count, t = target(), ids = picked();
+    if (!confirm(`Delete ${n.toLocaleString("en-IN")} lead${n === 1 ? "" : "s"} and their whole history? This can't be undone.`)) return;
+    startBulk(async () => {
+      change({ do: "remove", ids });
       try {
-        await deleteLeadsAction(target); // the action refreshes the page itself
+        const r = await deleteLeadsAction(t);
         clear();
-      } catch {
-        alert("Couldn't reach the server — check your connection and try again.");
-      }
+        toast(`Deleted ${r.deleted.toLocaleString("en-IN")} lead${r.deleted === 1 ? "" : "s"}`);
+      } catch { toastOffline(); }
     });
-  }, [clear]);
-  const removeOne = useCallback((id: number, name: string) => remove({ ids: [id], filter: null }, 1, name), [remove]);
+  }
 
   return (
     <>
+      {filter.wa !== "no" && (
       <div className="crm-card mb-3 flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
         <MessageCircle className="h-4 w-4 text-[#25d366]" />
         <span className="font-medium">WhatsApp format</span>
@@ -120,8 +200,9 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
           ))}
         </select>
         <Link href={filter.domain && filter.domain !== "none" ? `/crm/templates/new?domain=${encodeURIComponent(filter.domain)}` : "/crm/templates/new"} className="text-xs text-[#8fbcff] hover:underline">+ new format</Link>
-        <span className="text-xs text-[var(--crm-ink-3)]">Tap 💬 on a lead → pick a format (this one is marked “chosen”) → WhatsApp opens with it ready → come back and tap “Sent” (moves it to Contacted) or “Not on WhatsApp” (tags it, stage unchanged). Or tick leads → “Send WhatsApp” to go one after another.</span>
+        <details className="text-xs text-[var(--crm-ink-3)]"><summary className="hover:text-white">How it works</summary><p className="mt-1">Tap 💬 on a lead → pick a format (this one is marked “chosen”) → WhatsApp opens with it ready → come back and tap “Sent” (moves it to Contacted) or “Not on WhatsApp” (tags it, stage unchanged). Or tick leads → “Send WhatsApp” to go one after another.</p></details>
       </div>
+      )}
 
       {wide ? (
       <div className="crm-card overflow-x-auto">
@@ -134,7 +215,7 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
           </thead>
           <tbody>
             {leads.map((l) => (
-              <LeadTr key={l.id} l={l} checked={allMatching || sel.has(l.id)} onToggle={toggle} onRemove={removeOne} deleting={deleting} tpl={waTpl} all={waTemplates} />
+              <LeadTr key={l.id} l={l} checked={allMatching || sel.has(l.id)} act={row} tpl={waTpl} all={waTemplates} />
             ))}
           </tbody>
         </table>
@@ -142,7 +223,7 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
       ) : (
       <ul className="space-y-2">
         {leads.map((l) => (
-          <LeadCard key={l.id} l={l} checked={allMatching || sel.has(l.id)} onToggle={toggle} onRemove={removeOne} deleting={deleting} tpl={waTpl} all={waTemplates} />
+          <LeadCard key={l.id} l={l} checked={allMatching || sel.has(l.id)} act={row} tpl={waTpl} all={waTemplates} />
         ))}
       </ul>
       )}
@@ -160,8 +241,8 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
               <span className="ml-auto flex flex-wrap gap-2">
                 <button onClick={() => setOpen((o) => (o === "whatsapp" ? "" : "whatsapp"))} className="crm-btn crm-btn-wa crm-btn-sm"><MessageCircle className="h-3.5 w-3.5" /> Send WhatsApp</button>
                 <button onClick={() => setOpen((o) => (o === "email" ? "" : "email"))} className="crm-btn crm-btn-primary crm-btn-sm"><CalendarClock className="h-3.5 w-3.5" /> Schedule email</button>
-                <button disabled={deleting} onClick={() => setOpen((o) => (o === "domain" ? "" : "domain"))} className="crm-btn crm-btn-ghost crm-btn-sm"><Shapes className="h-3.5 w-3.5" /> Move to domain</button>
-                <button disabled={deleting} onClick={() => remove(allMatching ? { ids: null, filter } : { ids: [...sel], filter: null }, count)} className="crm-btn crm-btn-danger crm-btn-sm"><Trash2 className="h-3.5 w-3.5" /> {deleting ? "Deleting…" : "Delete"}</button>
+                <button disabled={busy} onClick={() => setOpen((o) => (o === "domain" ? "" : "domain"))} className="crm-btn crm-btn-ghost crm-btn-sm"><Shapes className="h-3.5 w-3.5" /> Move to domain</button>
+                <button disabled={busy} onClick={bulkRemove} className="crm-btn crm-btn-danger crm-btn-sm"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
                 <button onClick={clear} className="crm-btn crm-btn-ghost crm-btn-sm" aria-label="Clear selection"><X className="h-3.5 w-3.5" /></button>
               </span>
             </div>
@@ -171,11 +252,12 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
                 skipped={leads.filter((l) => (allMatching || sel.has(l.id)) && (!l.phone || l.tags.includes(NO_WHATSAPP_TAG))).length}
                 more={allMatching && total > leads.length}
                 tpl={waTpl}
+                act={row}
                 onDone={() => { clear(); router.refresh(); }}
               />
             )}
             {open === "domain" && (
-              <MoveDomainForm domains={domains} count={count} busy={deleting} onMove={(d) => setDomain(allMatching ? { ids: null, filter } : { ids: [...sel], filter: null }, d)} />
+              <MoveDomainForm domains={domains} count={count} busy={busy} onMove={bulkDomain} />
             )}
             {open === "email" && (
               <ScheduleForm
@@ -189,16 +271,40 @@ export function LeadsTable({ leads, total, filter, emailTemplates, waTemplates, 
           </div>
         </div>
       )}
+      {picker && (
+        <DomainPicker at={picker.at} name={picker.lead.name} current={picker.lead.domain} domains={domains} onPick={(d) => pickDomain(picker.lead, d)} onClose={() => setPicker(null)} />
+      )}
     </>
   );
 }
 
-type RowProps = { l: LeadRow; checked: boolean; onToggle: (id: number) => void; onRemove: (id: number, name: string) => void; deleting: boolean; tpl: WaTpl | null; all: WaTpl[] };
+type RowProps = { l: LeadRow; checked: boolean; act: RowActions; tpl: WaTpl | null; all: WaTpl[] };
 
-const LeadTr = memo(function LeadTr({ l, checked, onToggle, onRemove, deleting, tpl, all }: RowProps) {
+/** The lead's domain; tap to set or change it. */
+function DomainChip({ l, act }: { l: LeadRow; act: RowActions }) {
+  return (
+    <button onClick={(e) => act.domain(l, e.currentTarget)} title={l.domain ? "Change domain" : "Add a domain"} aria-label={`Domain of ${l.name}: ${l.domain || "none"}`}
+      className={cn("inline-flex min-h-7 max-w-44 items-center gap-1 whitespace-nowrap rounded-lg border px-2 text-xs transition-colors", l.domain ? "border-[var(--crm-line)] text-[var(--crm-ink-2)] hover:bg-white/10 hover:text-white" : "border-dashed border-amber-300/40 text-amber-200/90 hover:bg-amber-300/10")}>
+      {l.domain ? <span className="truncate">{l.domain}</span> : <><Plus className="h-3 w-3" /> Add domain</>}
+    </button>
+  );
+}
+
+/** Extra buttons for a lead marked "Not on WhatsApp": call instead, or put it back. */
+function NoWaButtons({ l, act }: { l: LeadRow; act: RowActions }) {
+  if (!l.phone || !l.tags.includes(NO_WHATSAPP_TAG)) return null;
+  return (
+    <>
+      <a href={`tel:${l.phone}`} className="inline-flex rounded p-1 text-[var(--crm-ink-2)] hover:bg-white/5" aria-label={`Call ${l.name}`} title="Call"><Phone className="h-4 w-4" /></a>
+      <button onClick={() => act.whatsapp(l, true)} className="rounded p-1 text-amber-300/80 hover:bg-amber-300/10" aria-label={`${l.name} is on WhatsApp after all`} title="Marked not on WhatsApp — tap if it is on WhatsApp after all"><MessageCircleOff className="h-4 w-4" /></button>
+    </>
+  );
+}
+
+const LeadTr = memo(function LeadTr({ l, checked, act, tpl, all }: RowProps) {
   return (
     <tr className={cn(checked && "bg-[var(--color-blue)]/[0.07]")}>
-      <td><input type="checkbox" checked={checked} onChange={() => onToggle(l.id)} aria-label={`Select ${l.name}`} className="h-4 w-4 cursor-pointer accent-[var(--color-blue)]" /></td>
+      <td><input type="checkbox" checked={checked} onChange={() => act.toggle(l.id)} aria-label={`Select ${l.name}`} className="h-4 w-4 cursor-pointer accent-[var(--color-blue)]" /></td>
       <td>
         <Link href={`/crm/leads/${l.id}`} className="font-medium hover:underline">{l.name}</Link>
         <div className="text-xs text-[var(--crm-ink-3)]">{[l.business, l.phone].filter(Boolean).join(" · ") || l.email}</div>
@@ -209,7 +315,7 @@ const LeadTr = memo(function LeadTr({ l, checked, onToggle, onRemove, deleting, 
           </div>
         )}
       </td>
-      <td>{l.domain ? <Link href={`/crm/leads?domain=${encodeURIComponent(l.domain)}`} className="text-[var(--crm-ink-2)] hover:underline">{l.domain}</Link> : <span className="text-[var(--crm-ink-3)]">—</span>}</td>
+      <td><DomainChip l={l} act={act} /></td>
       <td><StageBadge stage={l.stage} /></td>
       <td className="text-[var(--crm-ink-2)]">{l.service || "—"}</td>
       <td className="text-[var(--crm-ink-2)]">{sourceLabel(l.source)}</td>
@@ -217,11 +323,12 @@ const LeadTr = memo(function LeadTr({ l, checked, onToggle, onRemove, deleting, 
       <td suppressHydrationWarning className={l.next_followup_at && new Date(l.next_followup_at) < new Date() ? "text-amber-300" : "text-[var(--crm-ink-2)]"}>{fmtDate(l.next_followup_at, true)}</td>
       <td suppressHydrationWarning className="text-[var(--crm-ink-3)]">{timeAgo(l.created_at)}</td>
       <td className="whitespace-nowrap">
-        {l.phone && <WhatsAppLink lead={l} tpl={tpl} all={all} className="inline-flex rounded p-1 text-[#25d366] hover:bg-[#25d366]/10" />}
+        <NoWaButtons l={l} act={act} />
+        {l.phone && <WhatsAppLink lead={l} act={act} tpl={tpl} all={all} className="inline-flex rounded p-1 text-[#25d366] hover:bg-[#25d366]/10" />}
         <Link href={`/crm/leads/${l.id}#edit`} className="inline-flex rounded p-1 text-[var(--crm-ink-3)] hover:bg-white/5 hover:text-[var(--crm-ink)]" aria-label={`Edit ${l.name}`} title="Edit lead">
           <Pencil className="h-4 w-4" />
         </Link>
-        <button disabled={deleting} onClick={() => onRemove(l.id, l.name)} className="rounded p-1 text-[var(--crm-ink-3)] hover:bg-rose-500/10 hover:text-rose-300" aria-label={`Delete ${l.name}`} title="Delete lead">
+        <button onClick={() => act.remove(l)} className="rounded p-1 text-[var(--crm-ink-3)] hover:bg-rose-500/10 hover:text-rose-300" aria-label={`Delete ${l.name}`} title="Delete lead">
           <Trash2 className="h-4 w-4" />
         </button>
       </td>
@@ -229,26 +336,29 @@ const LeadTr = memo(function LeadTr({ l, checked, onToggle, onRemove, deleting, 
   );
 });
 
-const LeadCard = memo(function LeadCard({ l, checked, onToggle, onRemove, deleting, tpl, all }: RowProps) {
+const LeadCard = memo(function LeadCard({ l, checked, act, tpl, all }: RowProps) {
   return (
-    <li className="crm-card flex items-start gap-3 p-4">
-      <span className="pt-0.5"><input type="checkbox" checked={checked} onChange={() => onToggle(l.id)} aria-label={`Select ${l.name}`} className="h-4 w-4 cursor-pointer accent-[var(--color-blue)]" /></span>
-      <Link href={`/crm/leads/${l.id}`} className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="min-w-0 flex-1">
+    <li className={cn("crm-card p-4", checked && "border-[var(--color-blue)]/60")}>
+      <div className="flex items-start gap-3">
+        <span className="pt-0.5"><input type="checkbox" checked={checked} onChange={() => act.toggle(l.id)} aria-label={`Select ${l.name}`} className="h-5 w-5 cursor-pointer accent-[var(--color-blue)]" /></span>
+        <Link href={`/crm/leads/${l.id}`} className="min-w-0 flex-1">
           <span className="block font-medium">{l.name}</span>
-          <span className="block truncate text-xs text-[var(--crm-ink-3)]">{[l.domain, l.business].filter(Boolean).join(" · ") || "—"}</span>
+          <span className="block truncate text-xs text-[var(--crm-ink-3)]">{[l.business, l.phone].filter(Boolean).join(" · ") || "—"}</span>
           {!l.phone && <span className="mt-1 block text-[11px] text-amber-300/80">No phone number — tap ✏️ to add one for WhatsApp</span>}
-          <span className="mt-2 flex items-center gap-2"><StageBadge stage={l.stage} />{l.value > 0 && <span className="text-xs tabular-nums">{inr(l.value)}</span>}</span>
+        </Link>
+        <span suppressHydrationWarning className="shrink-0 text-xs text-[var(--crm-ink-3)]">{timeAgo(l.created_at)}</span>
+      </div>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2 pl-8">
+        <StageBadge stage={l.stage} />
+        <DomainChip l={l} act={act} />
+        {l.value > 0 && <span className="text-xs tabular-nums">{inr(l.value)}</span>}
+        <span className="ml-auto flex items-center gap-1 [&>*]:p-2">
+          <NoWaButtons l={l} act={act} />
+          {l.phone && <WhatsAppLink lead={l} act={act} tpl={tpl} all={all} className="rounded text-[#25d366]" />}
+          <Link href={`/crm/leads/${l.id}#edit`} className="rounded text-[var(--crm-ink-3)] hover:text-[var(--crm-ink)]" aria-label={`Edit ${l.name}`}><Pencil className="h-4 w-4" /></Link>
+          <button onClick={() => act.remove(l)} className="rounded text-[var(--crm-ink-3)] hover:text-rose-300" aria-label={`Delete ${l.name}`}><Trash2 className="h-4 w-4" /></button>
         </span>
-        <span suppressHydrationWarning className="text-xs text-[var(--crm-ink-3)]">{timeAgo(l.created_at)}</span>
-      </Link>
-      {l.phone && <WhatsAppLink lead={l} tpl={tpl} all={all} className="rounded p-1 text-[#25d366]" />}
-      <Link href={`/crm/leads/${l.id}#edit`} className="rounded p-1 text-[var(--crm-ink-3)] hover:text-[var(--crm-ink)]" aria-label={`Edit ${l.name}`}>
-        <Pencil className="h-4 w-4" />
-      </Link>
-      <button disabled={deleting} onClick={() => onRemove(l.id, l.name)} className="rounded p-1 text-[var(--crm-ink-3)] hover:text-rose-300" aria-label={`Delete ${l.name}`}>
-        <Trash2 className="h-4 w-4" />
-      </button>
+      </div>
     </li>
   );
 });
@@ -262,22 +372,15 @@ function waMessage(lead: LeadRow, tpl: WaTpl | null) {
  * first, then all-domain ones). Picking one opens WhatsApp already filled in;
  * the lead only moves New → Contacted once the agent confirms it was sent.
  */
-function WhatsAppLink({ lead, tpl, all, className }: { lead: LeadRow; tpl: WaTpl | null; all: WaTpl[]; className: string }) {
+function WhatsAppLink({ lead, act, tpl, all, className }: { lead: LeadRow; act: RowActions; tpl: WaTpl | null; all: WaTpl[]; className: string }) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const [opened, setOpened] = useState<{ t: WaTpl | null; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
   const noWa = lead.tags.includes(NO_WHATSAPP_TAG);
   const own = (t: WaTpl) => !!lead.domain && t.domain.toLowerCase() === lead.domain.toLowerCase();
   const options = all.filter((t) => !t.domain || own(t)).sort((a, b) => Number(own(b)) - Number(own(a)));
   if (tpl && !options.some((t) => t.id === tpl.id)) options.unshift(tpl);
 
   function close() { setPos(null); setOpened(null); }
-
-  function finish(action: Promise<unknown>) {
-    setBusy(true);
-    // The action refreshes the page itself; no second reload needed.
-    action.catch(() => {}).finally(() => { setBusy(false); close(); });
-  }
 
   function toggle(e: React.MouseEvent<HTMLButtonElement>) {
     if (pos) return close();
@@ -316,15 +419,14 @@ function WhatsAppLink({ lead, tpl, all, className }: { lead: LeadRow; tpl: WaTpl
       </button>
       {pos && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => !busy && close()} />
-          <div className="crm-card fixed z-50 max-h-80 w-72 overflow-y-auto p-1.5 shadow-2xl shadow-black/50" style={{ top: pos.top, left: pos.left, background: "var(--crm-panel-2)" }}>
+          <div className="fixed inset-0 z-40" onClick={close} />
+          <div className="crm-card crm-pop fixed z-50 max-h-80 w-72 overflow-y-auto p-1.5 shadow-2xl shadow-black/50" style={{ top: pos.top, left: pos.left, background: "var(--crm-panel-2)" }}>
             {opened ? (
               <div className="p-2">
                 <p className="mb-2 text-sm font-medium">{lead.name} <span className="font-normal text-[var(--crm-ink-3)]">{lead.phone}</span></p>
                 <WaConfirm
-                  busy={busy}
-                  onSent={() => finish(whatsappSentAction(lead.id, opened.t ? opened.text : "", opened.t?.name))}
-                  onNoWhatsapp={() => finish(noWhatsappAction({ leadId: lead.id }))}
+                  onSent={() => { close(); act.sent(lead.id, opened.t ? opened.text : "", opened.t?.name); }}
+                  onNoWhatsapp={() => { close(); act.whatsapp(lead, false); }}
                   onCancel={close}
                 />
               </div>
@@ -347,7 +449,11 @@ function WhatsAppLink({ lead, tpl, all, className }: { lead: LeadRow; tpl: WaTpl
  * ticked leads are sent in turn. After each chat opens the agent says whether
  * it went through, so numbers not on WhatsApp aren't marked "Contacted".
  */
-function WhatsAppQueue({ leads, skipped, more, tpl, onDone }: { leads: LeadRow[]; skipped: number; more: boolean; tpl: WaTpl | null; onDone: () => void }) {
+function WhatsAppQueue({ leads: ticked, skipped: skippedNow, more, tpl, act, onDone }: { leads: LeadRow[]; skipped: number; more: boolean; tpl: WaTpl | null; act: RowActions; onDone: () => void }) {
+  // Fixed when the queue opens: answering changes the list behind it (a lead
+  // leaves the tab, gets tagged…), which must not shift who comes next.
+  const [leads] = useState(ticked);
+  const [skipped] = useState(skippedNow);
   const [i, setI] = useState(0);
   const [sent, setSent] = useState(0);
   const [noWa, setNoWa] = useState(0);
@@ -373,8 +479,8 @@ function WhatsAppQueue({ leads, skipped, more, tpl, onDone }: { leads: LeadRow[]
         {waiting ? (
           <WaConfirm
             next={i + 1 < leads.length}
-            onSent={() => { whatsappSentAction(cur.id, tpl ? text : "", tpl?.name).catch(() => {}); setSent((n) => n + 1); next(); }}
-            onNoWhatsapp={() => { noWhatsappAction({ leadId: cur.id }).catch(() => {}); setNoWa((n) => n + 1); next(); }}
+            onSent={() => { act.sent(cur.id, tpl ? text : "", tpl?.name); setSent((n) => n + 1); next(); }}
+            onNoWhatsapp={() => { act.whatsapp(cur, false); setNoWa((n) => n + 1); next(); }}
             onCancel={() => setWaiting(false)}
           />
         ) : (
@@ -446,7 +552,7 @@ function ScheduleForm({ templates, emailReady, sample, target, onDone }: { templ
         const r = await scheduleEmailAction({ ...target, templateId: Number(tplId), when: when.toISOString() });
         if (r.error) return setMsg(r.error);
         const skipped = r.skipped ? ` ${r.skipped} skipped (no email address).` : "";
-        alert(`Scheduled ${r.scheduled} email${r.scheduled === 1 ? "" : "s"} for ${when.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}.${skipped}${r.emailReady ? "" : "\n\nGmail isn't connected yet — they'll wait and go out automatically once it is."}`);
+        toast(`Scheduled ${r.scheduled} email${r.scheduled === 1 ? "" : "s"} for ${when.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}.${skipped}${r.emailReady ? "" : " Gmail isn't connected yet — they'll wait and go out automatically once it is."}`);
         onDone();
       } catch {
         setMsg("Couldn't reach the server — check your connection and try again.");

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/crm/HoverLink";
 import { useState, useTransition } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { createDomainAction, deleteDomainAction, renameDomainAction } from "@/app/crm/actions";
 import { inr } from "@/lib/crm/format";
+import { toast, toastOffline } from "./Toaster";
 
 type Row = { domain: string; leads: number; open: number; won: number; value: number; formats?: number };
 
@@ -13,7 +13,6 @@ const href = (d: string) => `/crm/leads?domain=${encodeURIComponent(d || "none")
 const n = (v: number) => v.toLocaleString("en-IN");
 
 export function DomainTable({ rows, blank }: { rows: Row[]; blank: Row | null }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [name, setName] = useState("");
   const [msg, setMsg] = useState("");
@@ -23,10 +22,9 @@ export function DomainTable({ rows, blank }: { rows: Row[]; blank: Row | null })
   function run(fn: () => Promise<unknown>) {
     start(async () => {
       try {
-        await fn();
-        router.refresh();
+        await fn(); // the action refreshes the page itself
       } catch {
-        alert("Couldn't reach the server — check your connection and try again.");
+        toastOffline();
       }
     });
   }
@@ -51,7 +49,8 @@ export function DomainTable({ rows, blank }: { rows: Row[]; blank: Row | null })
     if (to === null || !to.trim() || to.trim() === r.domain) return;
     run(async () => {
       const res = await renameDomainAction(r.domain, to);
-      if (res.error) alert(res.error);
+      if (res.error) toast(res.error, { error: true });
+      else toast(`“${r.domain}” is now “${to.trim()}”`);
     });
   }
 
@@ -103,6 +102,7 @@ export function DomainTable({ rows, blank }: { rows: Row[]; blank: Row | null })
                     )}
                   </td>
                   <td className="whitespace-nowrap text-right">
+                    {!r.domain && <Link href={href("")} className="text-xs text-amber-200 hover:underline">Sort →</Link>}
                     {r.domain && (
                       <>
                         <button disabled={pending} onClick={() => rename(r)} className="rounded p-1 text-[var(--crm-ink-3)] hover:bg-white/5 hover:text-[var(--crm-ink)]" aria-label={`Rename ${r.domain}`} title="Rename">
@@ -132,7 +132,7 @@ export function DomainTable({ rows, blank }: { rows: Row[]; blank: Row | null })
           </tfoot>
         </table>
       </div>
-      <p className="mt-3 text-xs text-[var(--crm-ink-3)]">To move leads between domains: on Leads, tick them → “Move to domain”. Or change the Domain field on a single lead.</p>
+      <p className="mt-3 text-xs text-[var(--crm-ink-3)]">To move leads: on Leads, tap a lead’s domain (or “+ Add domain”) and pick one. For many at once, tick them → “Move to domain”.</p>
     </>
   );
 }

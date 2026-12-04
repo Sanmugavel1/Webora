@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { useOptimistic, useState, useTransition } from "react";
 import { moveStageAction } from "@/app/crm/actions";
 import { STAGES, type StageId } from "@/lib/crm/config";

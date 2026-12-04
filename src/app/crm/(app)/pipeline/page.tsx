@@ -3,7 +3,7 @@ import { q } from "@/lib/crm/db";
 import { LEAD_SELECT, type Lead } from "@/lib/crm/engine";
 import { PageTitle } from "@/components/crm/ui";
 import { Kanban } from "@/components/crm/Kanban";
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 
 export const metadata = { title: "Pipeline" };
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { q, q1, tx } from "./db";
 import { NO_WHATSAPP_TAG, STAGE_IDS, stageOf, type SequenceStep, type StageId } from "./config";
-import { channelStatus, renderTemplate, sendEmail, sendWhatsAppApi } from "./messaging";
+import { channelStatus, normalisePhone, renderTemplate, sendEmail, sendWhatsAppApi } from "./messaging";
 
 export type Lead = {
   id: number;
@@ -35,6 +35,10 @@ export function logActivity(leadId: number, type: string, body: string, userId: 
   return q("INSERT INTO crm_activities (lead_id, user_id, type, body) VALUES ($1,$2,$3,$4)", [leadId, userId, type, body]);
 }
 
+/** SQL twin of normalisePhone(), so +91 98…, 098… and 98… count as one number. */
+const PHONE_KEY = `(SELECT CASE WHEN length(d) = 11 AND d LIKE '0%' THEN '91' || substr(d, 2) WHEN length(d) = 10 THEN '91' || d ELSE d END
+  FROM (SELECT regexp_replace(phone, '\\D', '', 'g') AS d) x)`;
+
 export type LeadInput = {
   name: string;
   business?: string;
@@ -61,8 +65,8 @@ export async function createOrMergeLead(input: LeadInput, opts: { userId?: numbe
   const existing =
     email || phone
       ? await q1<{ id: number }>(
-          `SELECT id FROM crm_leads WHERE ($1 <> '' AND lower(email) = $1) OR ($2 <> '' AND phone = $2) ORDER BY id LIMIT 1`,
-          [email, phone],
+          `SELECT id FROM crm_leads WHERE ($1 <> '' AND lower(email) = $1) OR ($2 <> '' AND phone <> '' AND ${PHONE_KEY} = $2) ORDER BY id LIMIT 1`,
+          [email, normalisePhone(phone)],
         )
       : undefined;
 
@@ -320,7 +324,7 @@ export async function importLeads(rows: ImportRow[], opts: { userId: number; sta
     // No email/phone: fall back to name + business, so importing the same
     // list twice doesn't create a second copy of every lead.
     const keys = (r.email || r.phone
-      ? [r.email && `e:${r.email}`, r.phone && `p:${r.phone}`]
+      ? [r.email && `e:${r.email}`, r.phone && `p:${normalisePhone(r.phone)}`]
       : [`n:${nameKey(r)}`]).filter(Boolean) as string[];
     const hit = keys.map((k) => seen.get(k)).find((i) => i !== undefined);
     if (hit !== undefined) {
@@ -343,8 +347,9 @@ export async function importLeads(rows: ImportRow[], opts: { userId: number; sta
   return tx(async (c) => {
     const existing = (
       await c.query<{ id: number; email: string; phone: string }>(
-        "SELECT id, lower(email) AS email, phone FROM crm_leads WHERE lower(email) = ANY($1::text[]) OR phone = ANY($2::text[]) ORDER BY id",
-        [uniq.map((r) => r.email).filter(Boolean), uniq.map((r) => r.phone).filter(Boolean)],
+        `SELECT id, lower(email) AS email, ${PHONE_KEY} AS phone FROM crm_leads
+         WHERE lower(email) = ANY($1::text[]) OR (phone <> '' AND ${PHONE_KEY} = ANY($2::text[])) ORDER BY id`,
+        [uniq.map((r) => r.email).filter(Boolean), uniq.map((r) => normalisePhone(r.phone)).filter(Boolean)],
       )
     ).rows;
     const byEmail = new Map<string, number>();
@@ -367,7 +372,7 @@ export async function importLeads(rows: ImportRow[], opts: { userId: number; sta
     const fresh: ImportRow[] = [];
     const matches: (ImportRow & { id: number })[] = [];
     for (const r of uniq) {
-      let id = (r.email && byEmail.get(r.email)) || (r.phone && byPhone.get(r.phone));
+      let id = (r.email && byEmail.get(r.email)) || (r.phone && byPhone.get(normalisePhone(r.phone)));
       if (!id && byName.has(nameKey(r))) {
         id = byName.get(nameKey(r));
         byName.delete(nameKey(r)); // one file row fills one old lead

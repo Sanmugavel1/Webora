@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { CheckCircle2 } from "lucide-react";
 import { listUsers, requireUser } from "@/lib/crm/auth";
 import { q1 } from "@/lib/crm/db";

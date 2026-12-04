@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { ArrowRight, BellRing, CalendarClock, Send } from "lucide-react";
 import { requireUser } from "@/lib/crm/auth";
 import { q, q1 } from "@/lib/crm/db";

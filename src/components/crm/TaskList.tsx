@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { useTransition } from "react";
 import { addTaskAction, toggleTaskAction } from "@/app/crm/actions";
 import { fmtDate } from "@/lib/crm/format";

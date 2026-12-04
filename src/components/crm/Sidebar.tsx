@@ -1,16 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "./HoverLink";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Users, UserPlus, Columns3, Workflow, Send, FileText, Settings, LogOut, Menu, X, ExternalLink, Shapes } from "lucide-react";
+import { LayoutDashboard, Users, UserPlus, Columns3, Workflow, Send, FileText, Settings, LogOut, Menu, X, ExternalLink, MessageCircleOff, Shapes } from "lucide-react";
 import { logoutAction } from "@/app/crm/actions";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/crm", label: "Dashboard", icon: LayoutDashboard },
   { href: "/crm/leads", label: "Leads", icon: Users },
+  { href: "/crm/leads?wa=no", label: "No WhatsApp", icon: MessageCircleOff },
   { href: "/crm/leads/new", label: "Create lead", icon: UserPlus },
   { href: "/crm/domains", label: "Domains", icon: Shapes },
   { href: "/crm/pipeline", label: "Pipeline", icon: Columns3 },
@@ -23,8 +24,13 @@ const NAV = [
 export function Sidebar({ userName, outboxCount }: { userName: string; outboxCount: number }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const wa = useSearchParams().get("wa");
+  const noWa = path === "/crm/leads" && wa === "no";
   const isActive = (href: string) =>
-    href === "/crm" ? path === "/crm" : href === "/crm/leads" ? path.startsWith(href) && !path.startsWith("/crm/leads/new") : path.startsWith(href);
+    href === "/crm" ? path === "/crm"
+    : href === "/crm/leads?wa=no" ? noWa
+    : href === "/crm/leads" ? path.startsWith(href) && !path.startsWith("/crm/leads/new") && !noWa
+    : path.startsWith(href);
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1">
@@ -32,6 +38,7 @@ export function Sidebar({ userName, outboxCount }: { userName: string; outboxCou
         <Link
           key={href}
           href={href}
+          eager
           onClick={() => setOpen(false)}
           className={cn(
             "flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",

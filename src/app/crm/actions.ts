@@ -134,7 +134,9 @@ export async function updateLeadAction(id: number, fd: FormData) {
   const user = await requireUser();
   const followup = str(fd, "next_followup_at");
   await q(
-    `UPDATE crm_leads SET name=$2, business=$3, email=$4, phone=$5, service=$6, source=$7, value=$8, tags=$9,
+    `UPDATE crm_leads SET name=$2, business=$3, email=$4, phone=$5, service=$6, source=$7, value=$8,
+       -- a new number deserves a fresh try on WhatsApp
+       tags = CASE WHEN phone <> $5 AND $5 <> '' THEN array_remove($9::text[], $15) ELSE $9::text[] END,
        notes=$10, assigned_to=$11, next_followup_at=$12, lost_reason=$13, domain=$14, updated_at=now() WHERE id=$1`,
     [
       id,
@@ -151,6 +153,7 @@ export async function updateLeadAction(id: number, fd: FormData) {
       followup ? new Date(`${followup}:00+05:30`) : null,
       str(fd, "lost_reason"),
       str(fd, "domain"),
+      NO_WHATSAPP_TAG,
     ],
   );
   await rememberDomains([str(fd, "domain")]);
@@ -307,6 +310,21 @@ export async function noWhatsappAction(target: { leadId: number } | { messageId:
     [id],
   );
   await logActivity(id, "whatsapp", "Number isn't on WhatsApp — tagged #no-whatsapp, WhatsApp follow-ups will be skipped", user.id);
+  refresh(id);
+}
+
+/** Undo of noWhatsappAction: the number works after all, so its skipped follow-ups wait in the Outbox again. */
+export async function onWhatsappAction(id: number) {
+  const user = await requireUser();
+  const r = await q("UPDATE crm_leads SET tags = array_remove(tags, $2), updated_at = now() WHERE id = $1 AND $2 = ANY(tags) RETURNING id", [id, NO_WHATSAPP_TAG]);
+  if (r.length) {
+    await q(
+      `UPDATE crm_messages SET status = 'queued', error = ''
+       WHERE lead_id = $1 AND channel = 'whatsapp' AND status = 'skipped' AND error = 'Number isn''t on WhatsApp' AND to_addr <> ''`,
+      [id],
+    );
+    await logActivity(id, "whatsapp", "Number is on WhatsApp after all — #no-whatsapp removed", user.id);
+  }
   refresh(id);
 }
 

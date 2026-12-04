@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckSquare, Trash2, X } from "lucide-react";

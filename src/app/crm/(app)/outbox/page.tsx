@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { requireUser } from "@/lib/crm/auth";
 import { q, q1 } from "@/lib/crm/db";
 import { channelStatus } from "@/lib/crm/messaging";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/crm/HoverLink";
 import { stageOf } from "@/lib/crm/config";
 import { cn } from "@/lib/utils";
 
